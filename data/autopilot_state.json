@@ -357,6 +357,34 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-16 05:56 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.317,
+                "leaders": 1,
+                "on_pace": 4,
+                "closers": 5
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "5",
+                "horse_no": 5,
+                "horse_name": "天時威威",
+                "model_prob": 0.46591,
+                "fair_odds": 2.15,
+                "market_odds": 2.5,
+                "ev": 0.1648,
+                "reasons": [
+                  "步速配合（LEADER／EVEN（步速正常））",
+                  "2 檔具歷史偏差優勢"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -383,6 +411,35 @@
                 "fair_odds": 4.81,
                 "market_odds": 5.8,
                 "ev": 0.2055,
+                "reasons": [
+                  "近績輸馬位指標突出",
+                  "步速配合（ON_PACE／SLOW（無正宗領放））",
+                  "5 檔具歷史偏差優勢"
+                ]
+              },
+              "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-16 05:56 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.229,
+                "leaders": 0,
+                "on_pace": 5,
+                "closers": 2
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "WIN",
+                "selection": "8",
+                "horse_no": 8,
+                "horse_name": "佐治傳奇",
+                "model_prob": 0.26042,
+                "fair_odds": 3.84,
+                "market_odds": 6.3,
+                "ev": 0.6406,
                 "reasons": [
                   "近績輸馬位指標突出",
                   "步速配合（ON_PACE／SLOW（無正宗領放））",
@@ -670,6 +727,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 04:07 HKT",
-  "last_scan_utc": "2026-12-15T20:07:51.014698+00:00"
+  "updated_hkt": "2026-12-16 05:56 HKT",
+  "last_scan_utc": "2026-12-15T21:56:35.215007+00:00"
 }
