@@ -195,6 +195,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-16 04:07 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.225,
+                "leaders": 1,
+                "on_pace": 2,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -202,6 +217,21 @@
           "stages": {
             "DECLARATION": {
               "locked_hkt": "2026-12-15 16:45 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.138,
+                "leaders": 0,
+                "on_pace": 3,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-16 04:07 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "SLOW（無正宗領放）",
@@ -233,6 +263,34 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-16 04:07 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.275,
+                "leaders": 0,
+                "on_pace": 6,
+                "closers": 0
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "WIN",
+                "selection": "10",
+                "horse_no": 10,
+                "horse_name": "康昌之星",
+                "model_prob": 0.26379,
+                "fair_odds": 3.79,
+                "market_odds": 4.3,
+                "ev": 0.1343,
+                "reasons": [
+                  "近績輸馬位指標突出",
+                  "1 檔具歷史偏差優勢"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -240,6 +298,21 @@
           "stages": {
             "DECLARATION": {
               "locked_hkt": "2026-12-15 16:45 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.092,
+                "leaders": 0,
+                "on_pace": 2,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-16 04:07 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "SLOW（無正宗領放）",
@@ -597,6 +670,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 01:59 HKT",
-  "last_scan_utc": "2026-12-15T17:59:21.989908+00:00"
+  "updated_hkt": "2026-12-16 04:07 HKT",
+  "last_scan_utc": "2026-12-15T20:07:51.014698+00:00"
 }
