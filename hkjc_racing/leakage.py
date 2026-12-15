@@ -35,9 +35,18 @@ def assert_no_future(rows: Iterable[dict[str, Any]], cutoff: date | str, key: st
             raise LeakageError(f"未來資料洩漏：{key}={r[key]} >= 目標賽日 {c}")
 
 
+def is_market_field(name: str) -> bool:
+    low = name.lower()
+    return low.startswith(MARKET_PREFIX) or any(b in low for b in BANNED_SUBSTRINGS)
+
+
+def strip_market_fields(row: dict[str, Any]) -> dict[str, Any]:
+    """移除所有市場／賠率／派彩欄位，確保傳入純實力特徵管線嘅資料零污染。"""
+    return {k: v for k, v in row.items() if not is_market_field(k)}
+
+
 def assert_pure_features(features: dict[str, Any]) -> None:
     """特徵名稱不得為市場欄位。"""
     for name in features:
-        low = name.lower()
-        if low.startswith(MARKET_PREFIX) or any(b in low for b in BANNED_SUBSTRINGS):
+        if is_market_field(name):
             raise LeakageError(f"純實力特徵出現賠率／市場欄位：{name}")

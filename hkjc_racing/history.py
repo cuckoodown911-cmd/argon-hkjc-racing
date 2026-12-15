@@ -266,18 +266,40 @@ def backfill_horses(fetcher: Fetcher, store: Store, workers: int = 2, limit: int
 # --------------------------------------------------------------------------
 # 試閘（馬會只公開最近約 1 年嘅試閘日期清單）
 # --------------------------------------------------------------------------
-def backfill_trials(fetcher: Fetcher, store: Store, log=print) -> dict[str, int]:
+def backfill_trials(
+    fetcher: Fetcher,
+    store: Store,
+    workers: int = 2,
+    limit: int | None = None,
+    log=print,
+) -> dict[str, int]:
     raw = fetcher.get("https://racing.hkjc.com/racing/information/json/DateList/BTResult.aspx?lang=en-us", use_cache=False)
     dates = json.loads(raw).get("TrackworkDateList", [])
-    ok = 0
-    for iso in dates:
-        key = f"trial:{iso}"
-        if store.is_done(key):
-            continue
+    todo = [iso for iso in dates if not store.is_done(f"trial:{iso}")]
+    if limit:
+        todo = todo[:limit]
+    ok = fail = 0
+
+    def job(iso: str) -> list[dict[str, Any]]:
         y, m, d = iso.split("-")
-        rows = P.parse_barrier_trials(fetcher.get(f"{BASE}/btresult?Date={d}/{m}/{y}"), iso)
-        store.append("barrier_trials.jsonl.gz", rows)
-        store.mark_done(key, {"rows": len(rows)})
-        ok += 1
-    log(f"試閘日完成 {ok}／清單 {len(dates)}")
-    return {"ok": ok, "listed": len(dates)}
+        return P.parse_barrier_trials(fetcher.get(f"{BASE}/btresult?Date={d}/{m}/{y}"), iso)
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = {ex.submit(job, iso): iso for iso in todo}
+        for fu in as_completed(futs):
+            iso = futs[fu]
+            try:
+                rows = fu.result()
+            except BlockedError:
+                raise
+            except Exception as e:  # noqa: BLE001
+                fail += 1
+                log(f"✗ trial {iso}: {type(e).__name__}: {e}")
+                continue
+            store.append("barrier_trials.jsonl.gz", rows)
+            store.mark_done(f"trial:{iso}", {"rows": len(rows)})
+            ok += 1
+            if ok % 25 == 0:
+                log(f"  試閘進度 {ok}/{len(todo)}｜失敗 {fail}｜網絡請求 {fetcher.stats['network']}")
+    log(f"試閘日完成 {ok}／待採 {len(todo)}（清單共 {len(dates)}）｜失敗 {fail}")
+    return {"ok": ok, "fail": fail, "listed": len(dates)}

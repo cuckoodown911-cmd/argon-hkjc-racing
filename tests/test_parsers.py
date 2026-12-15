@@ -87,6 +87,17 @@ class PageParserTests(unittest.TestCase):
         self.assertEqual(r["penetrometer"], [2.72, 2.74])
         self.assertEqual(len(r["incidents"]), 10)
 
+    def test_race_report_legacy_prose(self):
+        html = (
+            '<script>$("#selects").val("2018/10/01");</script>'
+            "<p>01/10/2018 - Sha Tin Going: Races 1,2,3: Turf - Good to Firm "
+            "Race 4: All Weather Track - Wet Fast "
+            "Penetrometer Reading: 2.71 Racing Stewards: Foo</p>"
+        )
+        r = P.parse_race_report(html, "2018-10-01")
+        self.assertEqual(r["going_by_race"], {1: "GOOD TO FIRM", 2: "GOOD TO FIRM", 3: "GOOD TO FIRM", 4: "WET FAST"})
+        self.assertEqual(r["penetrometer"], [2.71])
+
     def test_barrier_trials(self):
         t = P.parse_barrier_trials(rd("bt"), "2026-12-08")
         self.assertEqual(len(t), 38)

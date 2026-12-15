@@ -199,7 +199,7 @@ def parse_results(html: str, race_date: str, venue: str, race_no: int) -> dict[s
     for r in rows:
         if not r:
             continue
-        if r[0].startswith(("Class", "Group", "Griffin", "Restricted", "Hong Kong", "Premier")) and " - " in r[0]:
+        if " - " in r[0] and re.search(r"(?:^|\s-\s)\d{3,4}M(?:\s|$)", r[0], re.I):
             parts = [p.strip() for p in r[0].split(" - ")]
             meta["race_class"] = parts[0]
             for p in parts[1:]:
@@ -484,6 +484,24 @@ def parse_race_report(html: str, race_date: str) -> dict[str, Any]:
                 if len(r) >= 7 and to_int(r[1]) is not None:
                     d[int(r[1])] = {"place_raw": r[0], "incident": r[6]}
             incidents[n] = d
+    if not going_by_race or pen is None:
+        txt = visible_text(html)
+        m_blk = re.search(r"Going:\s*(.+?)(?:Penetrometer Reading:|Racing Stewards|$)", txt)
+        if m_blk and not going_by_race:
+            blk = m_blk.group(1)
+            for m in re.finditer(
+                r"Races?\s+([\d,\s&and]+):\s*(?:Turf|All Weather Track|AWT)\s*-\s*([A-Za-z ]+?)(?=\s+Races?\s+\d|$)",
+                blk,
+            ):
+                g = re.sub(r"\s+", " ", m.group(2)).strip().upper()
+                for n in re.findall(r"\d+", m.group(1)):
+                    going_by_race[int(n)] = g
+        if pen is None:
+            m_pen = re.search(r"Penetrometer Reading:\s*([0-9.\s]+?)(?:Racing Stewards|$)", txt)
+            if m_pen:
+                vals = [float(x) for x in re.findall(r"\d+\.\d+", m_pen.group(1))]
+                if vals:
+                    pen = vals
     return {
         "race_date": race_date,
         "going_by_race": going_by_race,

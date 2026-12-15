@@ -86,7 +86,7 @@ def cmd_horses(args) -> int:
 
 def cmd_trials(args) -> int:
     f, s = _fetcher(args), H.Store()
-    print(json.dumps(H.backfill_trials(f, s), ensure_ascii=False), f.stats)
+    print(json.dumps(H.backfill_trials(f, s, workers=args.workers, limit=args.limit), ensure_ascii=False), f.stats)
     return 0
 
 
@@ -106,7 +106,10 @@ def main(argv=None) -> int:
     h.add_argument("--workers", type=int, default=2)
     h.add_argument("--limit", type=int, default=None)
     h.set_defaults(fn=cmd_horses)
-    sub.add_parser("trials").set_defaults(fn=cmd_trials)
+    t = sub.add_parser("trials")
+    t.add_argument("--workers", type=int, default=2)
+    t.add_argument("--limit", type=int, default=None)
+    t.set_defaults(fn=cmd_trials)
     args = ap.parse_args(argv)
     return args.fn(args)
 

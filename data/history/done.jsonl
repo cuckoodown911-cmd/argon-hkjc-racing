@@ -2,3 +2,12 @@
 {"k": "meeting:2026-12-13", "venue": "ST", "races": 10, "runners": 131}
 {"k": "meeting:2026-12-06", "venue": "ST", "races": 11, "runners": 145}
 {"k": "meeting:2026-12-02", "venue": "HV", "races": 9, "runners": 108}
+{"k": "horse:HK_2020_E436", "runs": 36, "vet": 4}
+{"k": "horse:HK_2020_E175", "runs": 58, "vet": 8}
+{"k": "horse:HK_2021_G192", "runs": 48, "vet": 5}
+{"k": "horse:HK_2020_E471", "runs": 58, "vet": 3}
+{"k": "horse:HK_2021_G209", "runs": 55, "vet": 8}
+{"k": "horse:HK_2020_E058", "runs": 62, "vet": 7}
+{"k": "trial:2026-12-10", "rows": 33}
+{"k": "trial:2026-12-08", "rows": 38}
+{"k": "trial:2026-12-07", "rows": 82}
