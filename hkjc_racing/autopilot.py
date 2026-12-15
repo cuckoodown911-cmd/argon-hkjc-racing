@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import re
 from datetime import datetime, timedelta, timezone
@@ -616,20 +617,17 @@ def run_autopilot(
     # 推送通知（只在有新鎖定／CANCEL／GO／完場核銷或強制通知時觸發）
     notify_res = None
     if force_notify or new_locks or cancel_alerts or go_alerts or settled:
-        subj = f"[Argon HKJC] {active_meeting['date'] if active_meeting else now.strftime('%Y-%m-%d')} 巡邏更新"
-        body_lines = [f"<b>Argon HKJC 自動巡邏報告</b>（{now.strftime('%Y-%m-%d %H:%M HKT')}）"]
-        if go_alerts:
-            body_lines.append("\n<b>臨場 GO 通過：</b>\n" + "\n".join(f"• {x}" for x in go_alerts))
-        if cancel_alerts:
-            body_lines.append("\n<b>臨場紅線 CANCEL：</b>\n" + "\n".join(f"• {x}" for x in cancel_alerts))
-        if new_locks and not go_alerts and not cancel_alerts:
-            body_lines.append(f"\n<b>新鎖定階段（{len(new_locks)} 場）：</b> " + ", ".join(new_locks[:12]))
-        if settled:
-            body_lines.append("\n<b>完場官方派彩核銷：</b>\n" + "\n".join(f"• {s['meeting']}: GO {s['go_settled']} 注 ({s['go_net_u']:+.2f}u)" for s in settled))
-        traps_n = sum(len(ev["favourite_traps"]) for ev in evaluations)
-        if traps_n:
-            body_lines.append(f"\n<b>熱門排雷提示：</b>今期共 {traps_n} 匹熱門觸發結構風險，詳見 docs/autopilot_latest.md")
-        notify_res = notify_all(subj, "\n".join(body_lines), dry_run=dry_run)
+        subj, tg_html = build_notification_message(
+            now=now,
+            active_meeting=active_meeting,
+            evaluations=evaluations,
+            mstate=state.get("meetings", {}).get(f"{str(active_meeting['date'])[:10]}_{str(active_meeting['venueCode']).upper()}") if active_meeting else None,
+            new_locks=new_locks,
+            go_alerts=go_alerts,
+            cancel_alerts=cancel_alerts,
+            settled=settled,
+        )
+        notify_res = notify_all(subj, tg_html, dry_run=dry_run)
 
     return {
         "meeting": f"{active_meeting['date']} {active_meeting['venueCode']}" if active_meeting else None,
@@ -642,3 +640,100 @@ def run_autopilot(
         "notify": notify_res,
         "dry_run": dry_run,
     }
+
+
+def build_notification_message(
+    now: datetime,
+    active_meeting: dict[str, Any] | None,
+    evaluations: list[dict[str, Any]],
+    mstate: dict[str, Any] | None,
+    new_locks: list[str],
+    go_alerts: list[str],
+    cancel_alerts: list[str],
+    settled: list[dict[str, Any]],
+) -> tuple[str, str]:
+    """組裝完整 Telegram HTML ＋ Muse AI 賽日分析快報（零吹噓、資訊齊全）。"""
+    esc = html.escape
+    repo_base = "https://github.com/cuckoodown911-cmd/argon-hkjc-racing/blob/main"
+    if active_meeting:
+        rd = str(active_meeting["date"])[:10]
+        v = str(active_meeting["venueCode"]).upper()
+        v_zh = "沙田 ST" if v == "ST" else ("快活谷 HV" if v == "HV" else v)
+        subj = f"[Argon HKJC] {rd} {v_zh} 純實力分析與巡邏快報"
+        header = f"<b>Argon HKJC 賽日分析快報</b>｜{esc(rd)} {esc(v_zh)}（共 {len(evaluations)} 場）\n<i>更新：{now.strftime('%Y-%m-%d %H:%M HKT')}</i>"
+    else:
+        subj = f"[Argon HKJC] {now.strftime('%Y-%m-%d')} 巡邏更新"
+        header = f"<b>Argon HKJC 自動巡邏報告</b>（{now.strftime('%Y-%m-%d %H:%M HKT')}）"
+
+    lines: list[str] = [header]
+
+    if go_alerts:
+        lines.append("\n<b>【臨場 GO 通過】</b>\n" + "\n".join(f"• {esc(x)}" for x in go_alerts))
+    if cancel_alerts:
+        lines.append("\n<b>【臨場紅線 CANCEL 避雷】</b>\n" + "\n".join(f"• {esc(x)}" for x in cancel_alerts))
+    if settled:
+        lines.append("\n<b>【完場官方派彩核銷】</b>\n" + "\n".join(f"• {esc(s['meeting'])}: GO {s['go_settled']} 注 ({s['go_net_u']:+.2f}u)" for s in settled))
+
+    if evaluations:
+        # 1) 當前符合門檻主選 ＋ 已鎖定初選
+        pick_lines: list[str] = []
+        races_st = (mstate or {}).get("races") or {}
+        for ev in evaluations:
+            rno = int(ev["race_no"])
+            pk = ev.get("primary_pick")
+            stgs = (races_st.get(str(rno)) or {}).get("stages") or {}
+            # 搵最新一個已鎖定階段標籤
+            latest_stg = next((s for s in ("FINAL_GUARD", "PRE_RACE", "MORNING", "DECLARATION") if s in stgs), None)
+            stg_tag = f"[{latest_stg}]" if latest_stg else ""
+            if pk:
+                reasons = "、".join(pk.get("reasons") or [])
+                pick_lines.append(
+                    f"• <b>R{rno}</b> {esc(stg_tag)} {esc(pk['bet_type'])} <b>#{esc(pk['selection'])} {esc(pk['horse_name'])}</b>"
+                    f"｜模型 {pk['model_prob']:.1%}(公平 {pk['fair_odds']:.1f}) vs 即時 <b>{pk['market_odds']:.1f}</b>（EV {pk['ev']:+.1%}）"
+                    + (f"\n  └ {esc(reasons)}" if reasons else "")
+                )
+            elif latest_stg and (stgs[latest_stg].get("primary_pick")):
+                lpk = stgs[latest_stg]["primary_pick"]
+                pick_lines.append(
+                    f"• <b>R{rno}</b> [{latest_stg}已鎖定，現水位未達門檻] {esc(lpk['bet_type'])} #{esc(lpk['selection'])} {esc(lpk['horse_name'])}（鎖定 {lpk['market_odds']:.1f}）"
+                )
+        if pick_lines:
+            lines.append("\n<b>【今期符合門檻／已鎖定主選】</b>\n" + "\n".join(pick_lines))
+        else:
+            lines.append("\n<b>【今期主選】</b>\n• 暫無同時滿足可防守機率底線與正 EV 門檻嘅場次（寧缺勿濫，觀望）。")
+
+        # 2) 焦點熱門排雷區
+        trap_lines: list[str] = []
+        for ev in evaluations:
+            rno = int(ev["race_no"])
+            for t in ev.get("favourite_traps") or []:
+                trap_lines.append(
+                    f"• <b>R{rno} #{t['horse_no']} {esc(t['horse_name'])}</b>（W {t['market_win_odds']:.1f}，市場 {t['market_implied_prob']:.0%} vs 模型 {t['model_win_prob']:.1%}）\n"
+                    f"  └ {esc('；'.join(t['flags']))}"
+                )
+        if trap_lines:
+            lines.append("\n<b>【焦點熱門排雷區（勿盲追）】</b>\n" + "\n".join(trap_lines))
+
+        # 3) 逐場純實力 Top 2 ＋ 步速速覽
+        quick_lines: list[str] = []
+        for ev in evaluations:
+            rno = int(ev["race_no"])
+            pace_short = str(ev["pace_map"]["label"]).split("（")[0]
+            top2 = ev.get("top_ranked") or []
+            t_strs = []
+            for r in top2[:2]:
+                mw = f"W{r['market_win_odds']:.1f}" if r.get("market_win_odds") else "W-"
+                t_strs.append(f"#{r['horse_no']}{esc(r['horse_name'])}({r['p_win']:.0%}/{r['p_place']:.0%} {mw})")
+            quick_lines.append(f"• R{rno} {ev['distance']}m [{esc(pace_short)}]：" + "｜".join(t_strs))
+        lines.append("\n<b>【逐場純實力 Top 2（勝率/入圍率 即時W）】</b>\n" + "\n".join(quick_lines))
+
+    if new_locks and not go_alerts and not cancel_alerts:
+        lines.append(f"\n<i>本輪新鎖定：{esc(', '.join(new_locks[:12]))}</i>")
+
+    lines.append(
+        "\n<b>【公開看板】</b>\n"
+        f"• 完整分析：{repo_base}/docs/autopilot_latest.md\n"
+        f"• 雙盲原始包：{repo_base}/docs/daily_raw_packet.md\n"
+        f"• 核銷戰績圖：{repo_base}/docs/results.md"
+    )
+    return subj, "\n".join(lines)
