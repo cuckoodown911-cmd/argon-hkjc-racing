@@ -2,10 +2,16 @@ name: Argon HKJC 24/7 Autopilot (4-Stage Lock + CANCEL Guard + Auto-Settle)
 
 on:
   schedule:
-    # 每 20 分鐘自動巡邏一次（GitHub Public Repo 免費無限分鐘）：
-    # - DECLARATION (>18h) / MORNING (4.5-18h) / PRE_RACE (1.25-4.5h) / FINAL_GUARD (0.1-1.25h)
-    # - 完場自動抓馬會官方派彩核銷全部 4 時段（含後期 CANCEL 避雷淨價值）並重繪 SVG 圖表
-    - cron: "*/20 * * * *"
+    # 香港賽日活躍時段（11:00–00:59 HKT = 03:00–16:59 UTC）：每 5 分鐘喚醒一次（GitHub 最高頻率）
+    # 實際執行由程式內 adaptive_interval_minutes 自動節流：
+    #   - 開跑前 ≤75 分鐘至尾場結束：每 5 分鐘全速監控（愈接近開跑愈密）
+    #   - 開跑前 1.25–4.5 小時：每 15 分鐘
+    #   - 賽日早上（4.5–18 小時）：每 30 分鐘
+    #   - 完場等待官方派彩：每 10 分鐘
+    #   - 非賽日／開跑前 >18 小時：極速 0.1 秒跳過（每 2 小時先掃一次，零多餘 commit）
+    - cron: "*/5 3-16 * * *"
+    # 凌晨／清早時段（01:00–10:59 HKT = 17:00–02:59 UTC）：每小時喚醒一次（涵蓋排位與早盤）
+    - cron: "0 17-23,0-2 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -53,6 +59,9 @@ jobs:
         run: |
           MODE="${{ github.event.inputs.mode || 'auto' }}"
           EXTRA=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            EXTRA="$EXTRA --force-scan"
+          fi
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             EXTRA="$EXTRA --dry-run"
           fi

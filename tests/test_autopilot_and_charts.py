@@ -1,8 +1,11 @@
+from datetime import datetime, timedelta, timezone
 import unittest
 
-from hkjc_racing.autopilot import _settle_pick, classify_stage
+from hkjc_racing.autopilot import _settle_pick, adaptive_interval_minutes, classify_stage
 from hkjc_racing.charts import compute_cancel_avoidance, render_results_svg, render_stage_svg
 from hkjc_racing.raw_packet import render_daily_raw_packet
+
+HKT = timezone(timedelta(hours=8))
 
 
 class AutopilotAndChartTests(unittest.TestCase):
@@ -12,6 +15,28 @@ class AutopilotAndChartTests(unittest.TestCase):
         self.assertEqual(classify_stage(2.2), "PRE_RACE")
         self.assertEqual(classify_stage(0.75), "FINAL_GUARD")
         self.assertIsNone(classify_stage(0.02))
+
+    def test_adaptive_cadence_scales_with_proximity_to_post_time(self):
+        st = {
+            "meetings": {
+                "2026-12-16_HV": {
+                    "settled": False,
+                    "first_post_time": "2026-12-16T18:40:00+08:00",
+                    "last_post_time": "2026-12-16T22:50:00+08:00",
+                }
+            }
+        }
+        # >18h (非賽日): 每 2 小時
+        self.assertEqual(adaptive_interval_minutes(datetime(2026, 12, 15, 20, 0, tzinfo=HKT), st)[0], 120)
+        # 賽日早盤 (10:00 HKT): 每 30 分鐘
+        self.assertEqual(adaptive_interval_minutes(datetime(2026, 12, 16, 10, 0, tzinfo=HKT), st)[0], 30)
+        # 賽前 3 小時 (15:40 HKT): 每 15 分鐘
+        self.assertEqual(adaptive_interval_minutes(datetime(2026, 12, 16, 15, 40, tzinfo=HKT), st)[0], 15)
+        # 臨場 60 分鐘 (17:40 HKT) 及賽程中 (20:30 HKT): 每 5 分鐘 (<=4m 閘口)
+        self.assertEqual(adaptive_interval_minutes(datetime(2026, 12, 16, 17, 40, tzinfo=HKT), st)[1], "RACE_LIVE_5M")
+        self.assertEqual(adaptive_interval_minutes(datetime(2026, 12, 16, 20, 30, tzinfo=HKT), st)[1], "RACE_LIVE_5M")
+        # 尾場完場後等核銷 (23:40 HKT): 每 10 分鐘
+        self.assertEqual(adaptive_interval_minutes(datetime(2026, 12, 16, 23, 40, tzinfo=HKT), st)[0], 10)
 
     def test_settlement_and_cancel_avoidance(self):
         divs = {

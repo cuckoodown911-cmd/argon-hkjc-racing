@@ -55,7 +55,9 @@ def _load_state(path: Path = STATE_PATH) -> dict[str, Any]:
 
 def _save_state(state: dict[str, Any], path: Path = STATE_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    state["updated_hkt"] = _now_hkt().strftime("%Y-%m-%d %H:%M HKT")
+    now = _now_hkt()
+    state["updated_hkt"] = now.strftime("%Y-%m-%d %H:%M HKT")
+    state["last_scan_utc"] = now.astimezone(timezone.utc).isoformat()
     path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
@@ -78,6 +80,48 @@ def classify_stage(hours_to_post: float) -> str | None:
     if hours_to_post > 0.10:
         return "FINAL_GUARD"
     return None
+
+
+def adaptive_interval_minutes(now: datetime, state: dict[str, Any]) -> tuple[int, str]:
+    """按距離開跑時間動態調整巡邏頻率（愈接近開跑愈密；非賽日極速跳過唔浪費資源）。
+
+    回傳 (最小執行間隔分鐘, 當前節奏標籤)：
+      - 開跑前 ≤75 分鐘至尾場結束：每 5 分鐘（GitHub Actions 最高頻率）
+      - 開跑前 1.25–4.5 小時：每 15 分鐘
+      - 賽日早上（開跑前 4.5–18 小時）：每 30 分鐘
+      - 尾場完場等待官方派彩核銷：每 10 分鐘
+      - 非賽日／開跑前 >18 小時：每 120 分鐘
+    """
+    best_min = 120
+    best_tag = "OFF_DAY_2H"
+    for mdata in (state.get("meetings") or {}).values():
+        if mdata.get("settled"):
+            continue
+        fp_s = mdata.get("first_post_time")
+        lp_s = mdata.get("last_post_time")
+        if not fp_s and not lp_s:
+            return 30, "UNKNOWN_POST_30M"
+        try:
+            fp = datetime.fromisoformat(fp_s) if fp_s else datetime.fromisoformat(lp_s)
+            lp = datetime.fromisoformat(lp_s) if lp_s else fp
+        except ValueError:
+            continue
+        hrs_to_first = (fp - now).total_seconds() / 3600.0
+        hrs_after_last = (now - lp).total_seconds() / 3600.0
+        if hrs_after_last >= 0.5:
+            # 尾場已跑完，密啲檢查官方派彩一出即核銷
+            if 10 < best_min:
+                best_min, best_tag = 10, "SETTLE_WATCH_10M"
+        elif hrs_to_first <= 1.25:
+            # 臨場 75 分鐘黃金窗至全晚賽程進行中：每 5 分鐘全速監控！
+            return 4, "RACE_LIVE_5M"
+        elif hrs_to_first <= 4.5:
+            if 15 < best_min:
+                best_min, best_tag = 15, "PRE_RACE_15M"
+        elif hrs_to_first <= 18.0:
+            if 30 < best_min:
+                best_min, best_tag = 30, "RACE_MORNING_30M"
+    return best_min, best_tag
 
 
 def _parse_pool_odds(pool_resp: dict[str, Any]) -> dict[str, Any]:
@@ -442,18 +486,38 @@ def run_autopilot(
     mode: str = "auto",
     dry_run: bool = False,
     force_notify: bool = False,
+    force_scan: bool = False,
     cfg: StrategyConfig = StrategyConfig(),
 ) -> dict[str, Any]:
-    """主入口：完場核銷 → 抓取最新開盤賽日 → 四階段永久鎖定 → 生成看板／原始包／圖表 → 推送通知。"""
-    fetcher = Fetcher(min_interval=0.5)
+    """主入口：動態頻率節流 → 完場核銷 → 抓取最新開盤賽日 → 四階段永久鎖定 → 生成看板／原始包／圖表 → 推送通知。"""
+    now = _now_hkt()
     state = _load_state()
+
+    # 動態頻率節流：非賽日／遠離賽時極速跳過（不打請求、不寫檔、不產生多餘 commit）
+    if mode == "auto" and not dry_run and not force_notify and not force_scan:
+        min_mins, cadence_tag = adaptive_interval_minutes(now, state)
+        last_utc_s = state.get("last_scan_utc")
+        if last_utc_s:
+            try:
+                last_dt = datetime.fromisoformat(last_utc_s)
+                elapsed_mins = (now.astimezone(timezone.utc) - last_dt).total_seconds() / 60.0
+                if elapsed_mins < min_mins:
+                    return {
+                        "skipped": True,
+                        "cadence": cadence_tag,
+                        "min_interval_min": min_mins,
+                        "elapsed_min": round(elapsed_mins, 1),
+                    }
+            except ValueError:
+                pass
+
+    fetcher = Fetcher(min_interval=0.5)
     settled: list[dict[str, Any]] = []
     if mode in ("auto", "settle"):
         settled = settle_completed_meetings(fetcher, state, dry_run=dry_run)
 
     blocks = live.fetch_racing_block(fetcher)
     changes_all = live.fetch_changes(fetcher)
-    now = _now_hkt()
     new_locks: list[str] = []
     cancel_alerts: list[str] = []
     go_alerts: list[str] = []
@@ -480,6 +544,7 @@ def run_autopilot(
         )
 
         races_raw_packet: list[dict[str, Any]] = []
+        first_post = ""
         last_post = ""
 
         for rblock in active_meeting.get("races") or []:
@@ -489,8 +554,11 @@ def run_autopilot(
             race_meta, runners = _normalize_live_race(rblock, rb_by_no[rno], rd, venue)
             if not runners:
                 continue
-            if race_meta["post_time"] > last_post:
-                last_post = race_meta["post_time"]
+            pt = race_meta["post_time"]
+            if pt and (not first_post or pt < first_post):
+                first_post = pt
+            if pt and pt > last_post:
+                last_post = pt
 
             # 抓即時彩池賠率（只作後置 EV、排雷與原始包用，絕不入特徵！）
             try:
@@ -590,6 +658,8 @@ def run_autopilot(
                     }
                     new_locks.append(f"R{rno}[{stage}]={decision}")
 
+        if first_post:
+            mstate["first_post_time"] = first_post
         if last_post:
             mstate["last_post_time"] = last_post
 

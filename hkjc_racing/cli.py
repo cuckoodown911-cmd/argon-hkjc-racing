@@ -101,7 +101,7 @@ def cmd_backtest(args) -> int:
 def cmd_autopilot(args) -> int:
     from hkjc_racing.autopilot import run_autopilot
 
-    r = run_autopilot(mode=args.mode, dry_run=args.dry_run, force_notify=args.force_notify)
+    r = run_autopilot(mode=args.mode, dry_run=args.dry_run, force_notify=args.force_notify, force_scan=args.force_scan)
     print(json.dumps(r, indent=2, ensure_ascii=False))
     return 0
 
@@ -142,6 +142,7 @@ def main(argv=None) -> int:
     au.add_argument("--mode", default="auto", choices=["auto", "scan", "precheck", "settle"])
     au.add_argument("--dry-run", action="store_true")
     au.add_argument("--force-notify", action="store_true")
+    au.add_argument("--force-scan", action="store_true")
     au.set_defaults(fn=cmd_autopilot)
     sub.add_parser("charts").set_defaults(fn=cmd_charts)
     args = ap.parse_args(argv)
