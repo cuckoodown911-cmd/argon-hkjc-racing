@@ -51,6 +51,37 @@
                   ]
                 }
               ]
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-16 01:59 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.183,
+                "leaders": 0,
+                "on_pace": 4,
+                "closers": 5
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": [
+                {
+                  "horse_no": 12,
+                  "horse_name": "幸運同行",
+                  "horse_name_en": "PERFECT PAIRING",
+                  "market_rank": 1,
+                  "market_win_odds": 5.1,
+                  "market_implied_prob": 0.1589,
+                  "model_win_prob": 0.04521,
+                  "model_place_prob": 0.16218,
+                  "flags": [
+                    "檔位不利（10 檔，歷史同場偏差 -7.6%）",
+                    "步速形勢不利（CLOSER 遇 SLOW（無正宗領放））",
+                    "市場過熱（模型勝率 4.5% vs 市場隱含 15.9%）"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -83,6 +114,21 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-16 01:59 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.275,
+                "leaders": 0,
+                "on_pace": 6,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -114,6 +160,21 @@
                   "6 檔具歷史偏差優勢"
                 ]
               },
+              "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-16 01:59 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.317,
+                "leaders": 1,
+                "on_pace": 4,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
               "favourite_traps": []
             }
           }
@@ -536,6 +597,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 00:34 HKT",
-  "last_scan_utc": "2026-12-15T16:34:54.757275+00:00"
+  "updated_hkt": "2026-12-16 01:59 HKT",
+  "last_scan_utc": "2026-12-15T17:59:21.989908+00:00"
 }
