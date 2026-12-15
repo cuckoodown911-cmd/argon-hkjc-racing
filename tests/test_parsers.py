@@ -114,6 +114,8 @@ class PageParserTests(unittest.TestCase):
         f = P.parse_fixture(rd("fixture"), 2025, 9)
         self.assertEqual([x["race_date"] for x in f][:2], ["2025-09-07", "2025-09-10"])
         self.assertEqual({x["venue"] for x in f}, {"ST", "HV"})
+        # 若查詢 8 月抖暑而頁面跳去 9/2025，必須回傳空清單而唔可以錯當 8 月
+        self.assertEqual(P.parse_fixture(rd("fixture"), 2025, 8), [])
 
 
 if __name__ == "__main__":

@@ -137,8 +137,12 @@ def verify_page_meeting(html: str, race_date: str, venue: str | None, what: str)
 # --------------------------------------------------------------------------
 def parse_fixture(html: str, year: int, month: int) -> list[dict[str, Any]]:
     """由 fixture 月曆抽取賽日：日期、場地（ST/HV）、日／夜、草／泥。"""
-    if not re.search(rf"(?<!\d)0?{month}/{year}(?!\d)", visible_text(html)):
-        raise PageMismatch(f"fixture: 頁面冇 {month}/{year} 月份標記，參數可能被忽略")
+    txt = visible_text(html)
+    m_tok = re.search(r"(?<!\d)(\d{1,2})/(20\d\d)(?!\d)", txt)
+    if not m_tok:
+        raise PageMismatch(f"fixture: 頁面冇月份標記，無法驗證 {month}/{year}")
+    if (int(m_tok.group(2)), int(m_tok.group(1))) != (year, month):
+        return []  # 抖暑／無賽事月份（例如 8 月）馬會會自動跳去下一個有賽期嘅月份
     out: list[dict[str, Any]] = []
     for cell in html.split('<td class="calendar"')[1:]:
         cell = cell.split("</td>")[0]
