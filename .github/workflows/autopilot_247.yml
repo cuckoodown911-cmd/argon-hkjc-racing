@@ -1,0 +1,76 @@
+name: Argon HKJC 24/7 Autopilot (4-Stage Lock + CANCEL Guard + Auto-Settle)
+
+on:
+  schedule:
+    # 每 20 分鐘自動巡邏一次（GitHub Public Repo 免費無限分鐘）：
+    # - DECLARATION (>18h) / MORNING (4.5-18h) / PRE_RACE (1.25-4.5h) / FINAL_GUARD (0.1-1.25h)
+    # - 完場自動抓馬會官方派彩核銷全部 4 時段（含後期 CANCEL 避雷淨價值）並重繪 SVG 圖表
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "執行模式 (auto / scan / precheck / settle)"
+        required: false
+        default: "auto"
+      dry_run:
+        description: "乾跑模式（true 時唔寫狀態亦唔推通知）"
+        required: false
+        default: "false"
+      force_notify:
+        description: "強制發送通知到 Telegram 與 Muse AI 電郵 (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: argon-hkjc-autopilot
+  cancel-in-progress: false
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Argon HKJC 4-Stage Autopilot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          MUSE_EMAIL_TO: ${{ secrets.MUSE_EMAIL_TO }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
+          EXTRA=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            EXTRA="$EXTRA --dry-run"
+          fi
+          if [ "${{ github.event.inputs.force_notify }}" = "true" ]; then
+            EXTRA="$EXTRA --force-notify"
+          fi
+          python3 -u -m hkjc_racing.cli autopilot --mode "$MODE" $EXTRA
+
+      - name: Commit updated state, ledgers, docs & SVG charts
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "Argon HKJC Autopilot"
+          git config user.email "actions@users.noreply.github.com"
+          for f in data/autopilot_state.json data/autopilot_ledger.jsonl data/stage_ledger.jsonl data/history/ docs/autopilot_latest.md docs/daily_raw_packet.md docs/results.md docs/results_chart.svg docs/stage_chart.svg; do
+            [ -e "$f" ] && git add "$f"
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(autopilot): update 4-stage locks, ledgers, raw packet & SVG charts"
+            git pull --rebase origin main || true
+            git push
+          fi

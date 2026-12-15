@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import http.client
 import json
 import os
 import random
@@ -106,7 +107,7 @@ class Fetcher:
                 if e.code == 404:
                     raise FetchError(f"HTTP 404 for {req.full_url}") from e
                 last_err = e
-            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, http.client.HTTPException) as e:
                 last_err = e
             self.stats["retries"] += 1
             time.sleep(min(60.0, 2.0 * (2**attempt)) + random.uniform(0, 1.0))

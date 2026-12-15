@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="720" viewBox="0 0 1140 720">
+<defs>
+<linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b1120"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+</defs>
+<rect width="1140" height="720" fill="url(#bg2)" rx="14"/>
+<text x="32" y="42" fill="#f8fafc" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">Argon HKJC Racing — 實戰累積戰績看板（100% 公開核銷）</text>
+<text x="32" y="66" fill="#94a3b8" font-size="13" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">僅計臨場 FINAL_GUARD 通過 GO 之實戰注項｜官方最終派彩結算（含 17.5% 抽水）｜絕不隱瞞輸單｜更新：2026-12-15 14:34 HKT</text>
+<rect x="32" y="86" width="256" height="102" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="32" y="86" width="256" height="4" rx="2" fill="#22c55e"/>
+<text x="48" y="114" fill="#94a3b8" font-size="12.5" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">實戰累積淨盈虧</text>
+<text x="48" y="150" fill="#e2e8f0" font-size="26" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">+0.00u</text>
+<text x="48" y="174" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">ROI +0.0%｜共 0 注</text>
+<rect x="305" y="86" width="256" height="102" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="305" y="86" width="256" height="4" rx="2" fill="#38bdf8"/>
+<text x="321" y="114" fill="#94a3b8" font-size="12.5" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">實戰總命中率</text>
+<text x="321" y="150" fill="#38bdf8" font-size="26" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">0.0%</text>
+<text x="321" y="174" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">勝 0／負 0（鎖定模型均率 0.0%）</text>
+<rect x="578" y="86" width="256" height="102" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="578" y="86" width="256" height="4" rx="2" fill="#f59e0b"/>
+<text x="594" y="114" fill="#94a3b8" font-size="12.5" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">近 5 注走勢</text>
+<text x="594" y="150" fill="#f59e0b" font-size="26" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">+0.00u</text>
+<text x="594" y="174" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">0/0 中（0.0%）</text>
+<rect x="851" y="86" width="256" height="102" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="851" y="86" width="256" height="4" rx="2" fill="#ef4444"/>
+<text x="867" y="114" fill="#94a3b8" font-size="12.5" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">CANCEL 避雷淨價值</text>
+<text x="867" y="150" fill="#4ade80" font-size="26" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">+0.00u</text>
+<text x="867" y="174" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">避輸 0 場／錯贏 0 場</text>
+<rect x="32" y="208" width="1076" height="244" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+<text x="50" y="236" fill="#f1f5f9" font-size="15" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">全歷史實戰累積淨盈虧曲線（平注 1u／場）</text>
+<line x1="98" y1="337.0" x2="1078" y2="337.0" stroke="#334155" stroke-dasharray="5,5"/>
+<text x="588.0" y="331.0" text-anchor="middle" fill="#94a3b8" font-size="15" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">實戰帳本已就緒（0 筆已完場紀錄）</text>
+<text x="588.0" y="355.0" text-anchor="middle" fill="#64748b" font-size="12" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">每個賽日完場後系統將自動抓官方派彩核銷並重繪此曲線</text>
+<rect x="32" y="472" width="638" height="222" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+<text x="50" y="500" fill="#f1f5f9" font-size="15" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">每賽日淨盈虧（最近 12 個賽日）</text>
+<text x="351.0" y="591.0" text-anchor="middle" fill="#64748b" font-size="13" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">待首個實戰賽日完場核銷後顯示</text>
+<rect x="686" y="472" width="422" height="222" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+<text x="704" y="500" fill="#f1f5f9" font-size="15" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">分玩法實戰命中率與盈虧</text>
+<text x="704" y="536" fill="#e2e8f0" font-size="12.5" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">獨贏 Win</text>
+<text x="1090" y="536" text-anchor="end" fill="#94a3b8" font-size="12" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">0/0 中 (0.0%)｜+0.00u</text>
+<rect x="704" y="544" width="386" height="12" rx="6" fill="#1e293b"/>
+<rect x="704" y="544" width="0.0" height="12" rx="6" fill="#f59e0b"/>
+<text x="704" y="588" fill="#e2e8f0" font-size="12.5" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">位置 Place</text>
+<text x="1090" y="588" text-anchor="end" fill="#94a3b8" font-size="12" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">0/0 中 (0.0%)｜+0.00u</text>
+<rect x="704" y="596" width="386" height="12" rx="6" fill="#1e293b"/>
+<rect x="704" y="596" width="0.0" height="12" rx="6" fill="#22c55e"/>
+<text x="704" y="640" fill="#e2e8f0" font-size="12.5" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">位置Q QPL</text>
+<text x="1090" y="640" text-anchor="end" fill="#94a3b8" font-size="12" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">0/0 中 (0.0%)｜+0.00u</text>
+<rect x="704" y="648" width="386" height="12" rx="6" fill="#1e293b"/>
+<rect x="704" y="648" width="0.0" height="12" rx="6" fill="#38bdf8"/>
+</svg>

@@ -11,3 +11,109 @@
 {"k": "trial:2026-12-10", "rows": 33}
 {"k": "trial:2026-12-08", "rows": 38}
 {"k": "trial:2026-12-07", "rows": 82}
+{"k": "trial:2026-12-04", "rows": 82}
+{"k": "trial:2026-12-03", "rows": 38}
+{"k": "trial:2026-12-01", "rows": 33}
+{"k": "trial:2026-11-27", "rows": 103}
+{"k": "trial:2026-11-26", "rows": 36}
+{"k": "trial:2026-11-24", "rows": 41}
+{"k": "trial:2026-11-23", "rows": 110}
+{"k": "trial:2026-11-20", "rows": 24}
+{"k": "trial:2026-11-19", "rows": 54}
+{"k": "trial:2026-11-17", "rows": 43}
+{"k": "trial:2026-11-13", "rows": 39}
+{"k": "trial:2026-11-12", "rows": 42}
+{"k": "trial:2026-11-10", "rows": 56}
+{"k": "trial:2026-11-06", "rows": 95}
+{"k": "meeting:2026-11-25", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-11-18", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-11-29", "venue": "ST", "races": 11, "runners": 141}
+{"k": "meeting:2026-11-14", "venue": "ST", "races": 5, "runners": 70}
+{"k": "meeting:2026-11-22", "venue": "ST", "races": 11, "runners": 135}
+{"k": "meeting:2026-11-01", "venue": "HV", "races": 10, "runners": 118}
+{"k": "meeting:2026-11-04", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-11-11", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-11-08", "venue": "ST", "races": 11, "runners": 145}
+{"k": "meeting:2026-10-28", "venue": "ST", "races": 9, "runners": 111}
+{"k": "meeting:2026-10-21", "venue": "HV", "races": 9, "runners": 103}
+{"k": "meeting:2026-10-25", "venue": "ST", "races": 11, "runners": 142}
+{"k": "meeting:2026-10-14", "venue": "HV", "races": 9, "runners": 101}
+{"k": "meeting:2026-10-19", "venue": "ST", "races": 11, "runners": 145}
+{"k": "meeting:2026-10-07", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-10-11", "venue": "ST", "races": 11, "runners": 138}
+{"k": "meeting:2026-10-04", "venue": "ST", "races": 11, "runners": 142}
+{"k": "meeting:2026-09-20", "venue": "ST", "races": 0, "runners": 0}
+{"k": "meeting:2026-10-01", "venue": "ST", "races": 11, "runners": 146}
+{"k": "meeting:2026-09-23", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-09-27", "venue": "ST", "races": 11, "runners": 139}
+{"k": "meeting:2026-09-16", "venue": "HV", "races": 8, "runners": 96}
+{"k": "meeting:2026-09-09", "venue": "HV", "races": 8, "runners": 93}
+{"k": "meeting:2026-09-13", "venue": "ST", "races": 10, "runners": 139}
+{"k": "meeting:2026-09-06", "venue": "ST", "races": 10, "runners": 120}
+{"k": "meeting:2026-07-15", "venue": "HV", "races": 9, "runners": 107}
+{"k": "meeting:2026-07-12", "venue": "ST", "races": 11, "runners": 153}
+{"k": "meeting:2026-07-08", "venue": "HV", "races": 9, "runners": 104}
+{"k": "meeting:2026-07-04", "venue": "ST", "races": 11, "runners": 131}
+{"k": "meeting:2026-07-01", "venue": "ST", "races": 11, "runners": 146}
+{"k": "meeting:2026-06-27", "venue": "ST", "races": 11, "runners": 151}
+{"k": "meeting:2026-06-24", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-06-21", "venue": "ST", "races": 11, "runners": 147}
+{"k": "meeting:2026-06-13", "venue": "ST", "races": 11, "runners": 135}
+{"k": "meeting:2026-06-10", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-06-07", "venue": "ST", "races": 11, "runners": 144}
+{"k": "meeting:2026-06-03", "venue": "HV", "races": 9, "runners": 107}
+{"k": "meeting:2026-05-20", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-05-31", "venue": "ST", "races": 11, "runners": 145}
+{"k": "meeting:2026-05-27", "venue": "HV", "races": 9, "runners": 106}
+{"k": "meeting:2026-05-24", "venue": "ST", "races": 11, "runners": 146}
+{"k": "meeting:2026-05-13", "venue": "HV", "races": 9, "runners": 102}
+{"k": "meeting:2026-05-17", "venue": "ST", "races": 11, "runners": 146}
+{"k": "meeting:2026-05-09", "venue": "ST", "races": 11, "runners": 142}
+{"k": "meeting:2026-05-06", "venue": "ST", "races": 9, "runners": 112}
+{"k": "meeting:2026-04-19", "venue": "ST", "races": 11, "runners": 143}
+{"k": "meeting:2026-05-03", "venue": "ST", "races": 11, "runners": 141}
+{"k": "meeting:2026-04-29", "venue": "HV", "races": 9, "runners": 106}
+{"k": "meeting:2026-04-26", "venue": "ST", "races": 11, "runners": 142}
+{"k": "meeting:2026-04-15", "venue": "HV", "races": 9, "runners": 106}
+{"k": "meeting:2026-04-06", "venue": "ST", "races": 11, "runners": 133}
+{"k": "meeting:2026-04-12", "venue": "ST", "races": 11, "runners": 134}
+{"k": "meeting:2026-04-08", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-03-29", "venue": "ST", "races": 11, "runners": 141}
+{"k": "meeting:2026-04-01", "venue": "ST", "races": 9, "runners": 115}
+{"k": "meeting:2026-03-18", "venue": "HV", "races": 9, "runners": 106}
+{"k": "meeting:2026-03-25", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-03-22", "venue": "ST", "races": 10, "runners": 129}
+{"k": "meeting:2026-03-15", "venue": "ST", "races": 11, "runners": 141}
+{"k": "meeting:2026-03-11", "venue": "HV", "races": 9, "runners": 105}
+{"k": "meeting:2026-03-08", "venue": "ST", "races": 11, "runners": 140}
+{"k": "meeting:2026-03-04", "venue": "HV", "races": 9, "runners": 104}
+{"k": "meeting:2026-03-01", "venue": "ST", "races": 11, "runners": 138}
+{"k": "meeting:2026-02-25", "venue": "HV", "races": 9, "runners": 103}
+{"k": "meeting:2026-02-22", "venue": "ST", "races": 11, "runners": 139}
+{"k": "meeting:2026-02-19", "venue": "ST", "races": 11, "runners": 150}
+{"k": "meeting:2026-02-14", "venue": "ST", "races": 10, "runners": 133}
+{"k": "meeting:2026-02-11", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-02-08", "venue": "ST", "races": 11, "runners": 137}
+{"k": "meeting:2026-02-04", "venue": "HV", "races": 9, "runners": 104}
+{"k": "meeting:2026-02-01", "venue": "ST", "races": 11, "runners": 144}
+{"k": "meeting:2026-01-28", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-01-21", "venue": "ST", "races": 9, "runners": 110}
+{"k": "meeting:2026-01-25", "venue": "ST", "races": 11, "runners": 135}
+{"k": "meeting:2026-01-18", "venue": "ST", "races": 11, "runners": 151}
+{"k": "meeting:2026-01-14", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-01-07", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2026-01-11", "venue": "ST", "races": 11, "runners": 146}
+{"k": "meeting:2026-01-04", "venue": "ST", "races": 11, "runners": 140}
+{"k": "meeting:2026-01-01", "venue": "ST", "races": 11, "runners": 152}
+{"k": "meeting:2025-12-27", "venue": "ST", "races": 10, "runners": 135}
+{"k": "meeting:2025-12-23", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2025-12-20", "venue": "ST", "races": 11, "runners": 146}
+{"k": "meeting:2025-12-17", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2025-12-10", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2025-12-14", "venue": "ST", "races": 10, "runners": 129}
+{"k": "meeting:2025-12-03", "venue": "HV", "races": 8, "runners": 96}
+{"k": "meeting:2025-12-07", "venue": "ST", "races": 10, "runners": 132}
+{"k": "meeting:2025-11-26", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2025-11-30", "venue": "ST", "races": 10, "runners": 132}
+{"k": "meeting:2025-11-23", "venue": "ST", "races": 10, "runners": 130}
+{"k": "meeting:2025-11-19", "venue": "HV", "races": 9, "runners": 108}

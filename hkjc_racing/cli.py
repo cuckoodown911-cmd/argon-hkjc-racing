@@ -90,6 +90,29 @@ def cmd_trials(args) -> int:
     return 0
 
 
+def cmd_backtest(args) -> int:
+    from hkjc_racing.backtest import run_walkforward
+
+    s = run_walkforward(l2=args.l2, block_size=args.block_size, save_model=not args.no_save, write_report=True)
+    print(json.dumps({k: s[k] for k in ("dataset", "metrics", "strategies", "favourite_trap_check", "production_model")}, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_autopilot(args) -> int:
+    from hkjc_racing.autopilot import run_autopilot
+
+    r = run_autopilot(mode=args.mode, dry_run=args.dry_run, force_notify=args.force_notify)
+    print(json.dumps(r, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_charts(args) -> int:
+    from hkjc_racing.charts import regenerate_charts_and_results
+
+    print(json.dumps(regenerate_charts_and_results(), indent=2, ensure_ascii=False))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="hkjc_racing")
     ap.add_argument("--interval", type=float, default=0.6, help="全域最小請求間隔（秒）")
@@ -110,6 +133,17 @@ def main(argv=None) -> int:
     t.add_argument("--workers", type=int, default=2)
     t.add_argument("--limit", type=int, default=None)
     t.set_defaults(fn=cmd_trials)
+    bt = sub.add_parser("backtest")
+    bt.add_argument("--l2", type=float, default=30.0)
+    bt.add_argument("--block-size", type=int, default=45)
+    bt.add_argument("--no-save", action="store_true")
+    bt.set_defaults(fn=cmd_backtest)
+    au = sub.add_parser("autopilot")
+    au.add_argument("--mode", default="auto", choices=["auto", "scan", "precheck", "settle"])
+    au.add_argument("--dry-run", action="store_true")
+    au.add_argument("--force-notify", action="store_true")
+    au.set_defaults(fn=cmd_autopilot)
+    sub.add_parser("charts").set_defaults(fn=cmd_charts)
     args = ap.parse_args(argv)
     return args.fn(args)
 
