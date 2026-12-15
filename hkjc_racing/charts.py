@@ -409,14 +409,83 @@ def render_results_svg(ledger_rows: list[dict[str, Any]], stage_rows: list[dict[
 # --------------------------------------------------------------------------
 # 公開看板：docs/results.md
 # --------------------------------------------------------------------------
-def render_results_md(ledger_rows: list[dict[str, Any]], stage_rows: list[dict[str, Any]]) -> str:
+def _load_active_locks(state_path: Path = DATA_DIR / "autopilot_state.json") -> list[dict[str, Any]]:
+    if not state_path.exists():
+        return []
+    try:
+        st = json.loads(state_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out: list[dict[str, Any]] = []
+    for mdata in (st.get("meetings") or {}).values():
+        if mdata.get("settled"):
+            continue
+        rd = mdata.get("race_date") or ""
+        venue = mdata.get("venue") or ""
+        for rno_s, rstate in sorted((mdata.get("races") or {}).items(), key=lambda kv: int(kv[0])):
+            stgs = rstate.get("stages") or {}
+            # 依最新階段優先顯示，同時列齊該場所有曾鎖定推介嘅階段
+            for sn in ("FINAL_GUARD", "PRE_RACE", "MORNING", "DECLARATION"):
+                lk = stgs.get(sn)
+                if not lk:
+                    continue
+                pk = lk.get("primary_pick")
+                if pk or lk.get("decision") == "CANCEL":
+                    out.append(
+                        {
+                            "race_date": rd,
+                            "venue": venue,
+                            "race_no": int(rno_s),
+                            "stage": sn,
+                            "decision": lk.get("decision", "GO"),
+                            "locked_hkt": lk.get("locked_hkt", ""),
+                            "bet_type": pk["bet_type"] if pk else "-",
+                            "selection": pk["selection"] if pk else "-",
+                            "horse_name": pk.get("horse_name", "") if pk else "",
+                            "model_prob": pk.get("model_prob") if pk else None,
+                            "market_odds": pk.get("market_odds") if pk else None,
+                            "ev": pk.get("ev") if pk else None,
+                            "cancel_reasons": lk.get("cancel_reasons") or [],
+                        }
+                    )
+                    break
+    return out
+
+
+def render_results_md(
+    ledger_rows: list[dict[str, Any]],
+    stage_rows: list[dict[str, Any]],
+    active_locks: list[dict[str, Any]] | None = None,
+) -> str:
     now_hkt = datetime.now(HKT).strftime("%Y-%m-%d %H:%M HKT")
-    st = compute_basic_stats(ledger_rows)
     ca = compute_cancel_avoidance(stage_rows)
+    active = active_locks or []
     lines = [
         "# Argon HKJC Racing — 實戰戰績與四時段核銷看板",
         "",
         f"> 更新時間：{now_hkt}｜所有實戰與前期鎖定注項均以**香港賽馬會官方最終派彩**自動核銷（含 17.5% 抽水），絕不刪除或隱瞞輸單。",
+        "> 快速導覽：[今期完整純實力預測與熱門排雷 (`autopilot_latest.md`)](autopilot_latest.md) ｜ [100% 雙盲原始資料包 (`daily_raw_packet.md`)](daily_raw_packet.md)",
+        "",
+        "## 0. 今期進行中已鎖定預測（待完場核銷，賽前永久鎖定留證）",
+    ]
+    if not active:
+        lines.append("_目前無進行中嘅已鎖定待核銷注項（全部場次觀望或尚未開盤）。_")
+    else:
+        lines += [
+            "| 賽日 | 場次 | 最新階段 | 狀態 | 玩法 | 選擇 | 模型率 | 鎖定水位 | EV | 鎖定時間 (HKT) |",
+            "|---|---|---|---|---|---|---:|---:|---:|---|",
+        ]
+        for a in active:
+            mp = f"{float(a['model_prob'])*100:.1f}%" if a.get("model_prob") is not None else "-"
+            mo = f"{float(a['market_odds']):.2f}" if a.get("market_odds") is not None else "-"
+            ev_s = f"`{float(a['ev'])*100:+.1f}%`" if a.get("ev") is not None else "-"
+            sel = f"#{a['selection']} {a['horse_name']}".strip() if a["selection"] != "-" else "-"
+            dec = f"**{a['decision']}**" + (f" ({'；'.join(a['cancel_reasons'][:1])})" if a["cancel_reasons"] else "")
+            lines.append(
+                f"| {a['race_date']} | {a['venue']} R{a['race_no']} | `{a['stage']}` | {dec} | {a['bet_type']} | {sel} | {mp} | {mo} | {ev_s} | {a['locked_hkt']} |"
+            )
+
+    lines += [
         "",
         "## 1. 全歷史實戰累積走勢（臨場 GO）",
         "",
@@ -463,16 +532,19 @@ def regenerate_charts_and_results(
     results_svg_path: Path = RESULTS_SVG_PATH,
     stage_svg_path: Path = STAGE_SVG_PATH,
     results_md_path: Path = RESULTS_MD_PATH,
+    state_path: Path = DATA_DIR / "autopilot_state.json",
 ) -> dict[str, Any]:
     ledger_rows = load_jsonl(ledger_path)
     stage_rows = load_jsonl(stage_ledger_path)
+    active_locks = _load_active_locks(state_path)
     results_svg_path.parent.mkdir(parents=True, exist_ok=True)
     results_svg_path.write_text(render_results_svg(ledger_rows, stage_rows), encoding="utf-8")
     stage_svg_path.write_text(render_stage_svg(stage_rows), encoding="utf-8")
-    results_md_path.write_text(render_results_md(ledger_rows, stage_rows), encoding="utf-8")
+    results_md_path.write_text(render_results_md(ledger_rows, stage_rows, active_locks), encoding="utf-8")
     return {
         "ledger_count": len(ledger_rows),
         "stage_count": len(stage_rows),
+        "active_locks": len(active_locks),
         "results_svg": str(results_svg_path),
         "stage_svg": str(stage_svg_path),
         "results_md": str(results_md_path),
