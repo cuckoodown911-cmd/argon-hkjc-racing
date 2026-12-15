@@ -1,0 +1,40 @@
+fragment racingBlockFragment on RaceMeeting {
+    jpEsts: pmPools(oddsTypes: [WIN,PLA,TCE,TRI,FF,QTT,DT,TT,SixUP], filters: ["jackpot", "estimatedDividend"]) {
+      leg {
+        number
+        races
+      }
+      oddsType
+      jackpot
+      estimatedDividend
+      mergedPoolId
+    }
+    poolInvs: pmPools(oddsTypes: [WIN,PLA,QIN,QPL,CWA,CWB,CWC,IWN,FCT,TCE,TRI,FF,QTT,DBL,TBL,DT,TT,SixUP]) {
+      id
+      leg {
+        races
+      }
+    }
+    penetrometerReadings(filters:["first"]) {
+      reading
+      readingTime
+    }
+    hammerReadings(filters:["first"]) {
+      reading
+      readingTime
+    }
+    changeHistories(filters:["top3"]) {
+      type
+      time
+      raceNo
+      runnerNo
+      horseName_ch
+      horseName_en
+      jockeyName_ch
+      jockeyName_en
+      scratchHorseName_ch
+      scratchHorseName_en
+      handicapWeight
+      scrResvIndicator
+    }
+  }

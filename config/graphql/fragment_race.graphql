@@ -1,0 +1,30 @@
+fragment raceFragment on Race {
+    id
+    no
+    status
+    raceName_en
+    raceName_ch
+    postTime
+    country_en
+    country_ch
+    distance
+    wageringFieldSize
+    go_en
+    go_ch
+    ratingType
+    raceTrack {
+      description_en
+      description_ch
+    }
+    raceCourse {
+      description_en
+      description_ch
+      displayCode
+    }
+    claCode
+    raceClass_en
+    raceClass_ch
+    judgeSigns {
+      value_en
+    }
+  }

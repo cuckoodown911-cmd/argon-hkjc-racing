@@ -1,0 +1,115 @@
+"""命令列入口：python -m hkjc_racing.cli <子命令>"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import date, timedelta
+
+from hkjc_racing import DATA_DIR, history as H, live
+from hkjc_racing.http import Fetcher
+
+
+def _fetcher(args) -> Fetcher:
+    return Fetcher(min_interval=args.interval, cache_dir=None if args.no_cache else DATA_DIR / "cache")
+
+
+def cmd_smoke(args) -> int:
+    """連通性冒煙測試：逐項報告 OK／FAIL，任何一項失敗即非零退出（供 GitHub Actions 用）。"""
+    f = Fetcher(min_interval=args.interval)
+    results: list[tuple[str, bool, str]] = []
+
+    def check(name, fn):
+        try:
+            detail = fn()
+            results.append((name, True, str(detail)))
+        except Exception as e:  # noqa: BLE001
+            results.append((name, False, f"{type(e).__name__}: {e}"))
+
+    check("GraphQL racingBlock（賽日／掛牌）", lambda: f"{len(live.fetch_racing_block(f))} 個已開盤賽日")
+
+    def runners():
+        ms = live.fetch_racing_block(f)
+        if not ms:
+            return "目前冇開盤賽日（非賽期）— 略過"
+        m = ms[0]
+        rs = live.fetch_runners(f, m["date"], m["venueCode"])
+        odds = live.fetch_pool_odds(f, m["date"], m["venueCode"], 1)
+        ch = live.fetch_changes(f)
+        return f"{m['date']} {m['venueCode']}：{len(rs)} 場排位；R1 彩池 {sorted(odds['pools'])}；異動 meeting {len(ch)}"
+
+    check("GraphQL 排位／賠率／異動", runners)
+    last = date.today() - timedelta(days=1)
+    probe = date(2025, 9, 7)
+    check("racing.hkjc.com fixture 月曆", lambda: f"{len(H.P.parse_fixture(f.get(f'{H.BASE}/fixture?CalYear=2025&CalMonth=09'), 2025, 9))} 個賽日")
+    check(
+        "racing.hkjc.com 賽果＋派彩",
+        lambda: (lambda r: f"{len(r['runners'])} 匹；派彩池 {sorted(r['race']['dividends'])}")(
+            H.P.parse_results(f.get(H._results_url("2025-09-07", "ST", 1)), "2025-09-07", "ST", 1)
+        ),
+    )
+    check("racing.hkjc.com 分段時間", lambda: f"{len(H.P.parse_sectional(f.get(H._sectional_url('2025-09-07', 1))))} 匹")
+    check(
+        "racing.hkjc.com 馬匹往績＋獸醫",
+        lambda: (lambda d: f"往績 {len(d['runs'])} 場；獸醫 {len(d['vet'])} 筆")(H.fetch_horse(f, "HK_2022_H439")),
+    )
+    check(
+        "racing.hkjc.com 事件報告",
+        lambda: (lambda r: f"{len(r['going_by_race'])} 場掛牌；{len(r['incidents'])} 場事件")(
+            H.P.parse_race_report(f.get(f"{H.BASE}/racereportfull?Date=2025/09/07"), "2025-09-07")
+        ),
+    )
+    bad = 0
+    for name, ok, detail in results:
+        print(f"[{'OK  ' if ok else 'FAIL'}] {name}: {detail}")
+        bad += 0 if ok else 1
+    print(f"網絡請求 {f.stats['network']}，重試 {f.stats['retries']}")
+    return 1 if bad else 0
+
+
+def cmd_backfill(args) -> int:
+    f, s = _fetcher(args), H.Store()
+    start = date.fromisoformat(args.start)
+    end = date.fromisoformat(args.end) if args.end else H.today_hkt() - timedelta(days=1)
+    r = H.backfill_meetings(f, s, start, end, workers=args.workers, limit=args.limit)
+    print(json.dumps(r, ensure_ascii=False), f.stats)
+    return 0
+
+
+def cmd_horses(args) -> int:
+    f, s = _fetcher(args), H.Store()
+    r = H.backfill_horses(f, s, workers=args.workers, limit=args.limit)
+    print(json.dumps(r, ensure_ascii=False), f.stats)
+    return 0
+
+
+def cmd_trials(args) -> int:
+    f, s = _fetcher(args), H.Store()
+    print(json.dumps(H.backfill_trials(f, s), ensure_ascii=False), f.stats)
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="hkjc_racing")
+    ap.add_argument("--interval", type=float, default=0.6, help="全域最小請求間隔（秒）")
+    ap.add_argument("--no-cache", action="store_true")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("smoke").set_defaults(fn=cmd_smoke)
+    b = sub.add_parser("backfill")
+    b.add_argument("--start", default="2018-09-01")
+    b.add_argument("--end", default=None)
+    b.add_argument("--workers", type=int, default=2)
+    b.add_argument("--limit", type=int, default=None)
+    b.set_defaults(fn=cmd_backfill)
+    h = sub.add_parser("horses")
+    h.add_argument("--workers", type=int, default=2)
+    h.add_argument("--limit", type=int, default=None)
+    h.set_defaults(fn=cmd_horses)
+    sub.add_parser("trials").set_defaults(fn=cmd_trials)
+    args = ap.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

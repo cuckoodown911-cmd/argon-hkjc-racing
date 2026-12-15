@@ -1,0 +1,26 @@
+name: Smoke Test (HKJC 資料源連通性)
+
+# 只讀連通性檢查：驗證 GitHub Actions 雲端主機可否穩定存取馬會公開資料源。
+# 不寫入任何資料、不使用任何 Secrets。
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: HKJC 資料源冒煙測試
+        run: python -m hkjc_racing.cli smoke
