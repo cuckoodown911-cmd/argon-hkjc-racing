@@ -187,6 +187,34 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-16 18:19 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.275,
+                "leaders": 0,
+                "on_pace": 6,
+                "closers": 3
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "WIN",
+                "selection": "4",
+                "horse_no": 4,
+                "horse_name": "辣得金",
+                "model_prob": 0.19043,
+                "fair_odds": 5.25,
+                "market_odds": 6.0,
+                "ev": 0.1426,
+                "reasons": [
+                  "步速配合（ON_PACE／SLOW（無正宗領放））",
+                  "騎師（H Y Yuen）入圍率高於均值"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -533,6 +561,21 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-16 18:19 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.317,
+                "leaders": 1,
+                "on_pace": 4,
+                "closers": 5
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -875,6 +918,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 17:25 HKT",
-  "last_scan_utc": "2026-12-16T09:25:29.074329+00:00"
+  "updated_hkt": "2026-12-16 18:19 HKT",
+  "last_scan_utc": "2026-12-16T10:19:38.639863+00:00"
 }
