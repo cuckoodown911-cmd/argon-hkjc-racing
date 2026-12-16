@@ -144,6 +144,34 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-16 15:31 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.275,
+                "leaders": 0,
+                "on_pace": 6,
+                "closers": 3
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "4",
+                "horse_no": 4,
+                "horse_name": "辣得金",
+                "model_prob": 0.46771,
+                "fair_odds": 2.14,
+                "market_odds": 2.6,
+                "ev": 0.216,
+                "reasons": [
+                  "步速配合（ON_PACE／SLOW（無正宗領放））",
+                  "騎師（H Y Yuen）入圍率高於均值"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -179,6 +207,21 @@
             },
             "MORNING": {
               "locked_hkt": "2026-12-16 01:59 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.317,
+                "leaders": 1,
+                "on_pace": 4,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-16 15:31 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "EVEN（步速正常）",
@@ -742,6 +785,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 14:24 HKT",
-  "last_scan_utc": "2026-12-16T06:24:50.134991+00:00"
+  "updated_hkt": "2026-12-16 15:31 HKT",
+  "last_scan_utc": "2026-12-16T07:31:57.394673+00:00"
 }
