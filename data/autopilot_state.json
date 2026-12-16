@@ -277,6 +277,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-16 19:09 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.317,
+                "leaders": 1,
+                "on_pace": 4,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -338,6 +353,36 @@
                   "flags": [
                     "檔位不利（10 檔，歷史同場偏差 -7.0%）",
                     "市場過熱（模型勝率 12.5% vs 市場隱含 23.2%）"
+                  ]
+                }
+              ]
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-16 19:09 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.225,
+                "leaders": 1,
+                "on_pace": 2,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": [
+                {
+                  "horse_no": 4,
+                  "horse_name": "家樂寶駒",
+                  "horse_name_en": "KYRUS TREASURE",
+                  "market_rank": 1,
+                  "market_win_odds": 3.5,
+                  "market_implied_prob": 0.2329,
+                  "model_win_prob": 0.12495,
+                  "model_place_prob": 0.34632,
+                  "flags": [
+                    "檔位不利（10 檔，歷史同場偏差 -7.2%）",
+                    "市場過熱（模型勝率 12.5% vs 市場隱含 23.3%）"
                   ]
                 }
               ]
@@ -638,6 +683,33 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-16 19:09 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.229,
+                "leaders": 0,
+                "on_pace": 5,
+                "closers": 2
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "WIN",
+                "selection": "1",
+                "horse_no": 1,
+                "horse_name": "紅逸舍",
+                "model_prob": 0.2538,
+                "fair_odds": 3.94,
+                "market_odds": 7.9,
+                "ev": 1.005,
+                "reasons": [
+                  "近績輸馬位指標突出"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         }
@@ -918,6 +990,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 18:19 HKT",
-  "last_scan_utc": "2026-12-16T10:19:38.639863+00:00"
+  "updated_hkt": "2026-12-16 19:09 HKT",
+  "last_scan_utc": "2026-12-16T11:09:22.197881+00:00"
 }
