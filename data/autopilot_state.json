@@ -435,6 +435,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-16 19:52 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.138,
+                "leaders": 0,
+                "on_pace": 3,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -990,6 +1005,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 19:09 HKT",
-  "last_scan_utc": "2026-12-16T11:09:22.197881+00:00"
+  "updated_hkt": "2026-12-16 19:52 HKT",
+  "last_scan_utc": "2026-12-16T11:52:20.373412+00:00"
 }
