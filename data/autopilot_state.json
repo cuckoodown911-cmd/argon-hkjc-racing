@@ -97,6 +97,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-16 17:25 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.183,
+                "leaders": 0,
+                "on_pace": 4,
+                "closers": 5
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -394,6 +409,21 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-16 17:25 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.275,
+                "leaders": 0,
+                "on_pace": 6,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -416,6 +446,21 @@
             },
             "MORNING": {
               "locked_hkt": "2026-12-16 04:07 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.092,
+                "leaders": 0,
+                "on_pace": 2,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-16 17:25 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "SLOW（無正宗領放）",
@@ -830,6 +875,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 16:28 HKT",
-  "last_scan_utc": "2026-12-16T08:28:17.245908+00:00"
+  "updated_hkt": "2026-12-16 17:25 HKT",
+  "last_scan_utc": "2026-12-16T09:25:29.074329+00:00"
 }
