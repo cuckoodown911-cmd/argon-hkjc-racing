@@ -512,6 +512,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-16 20:33 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.275,
+                "leaders": 0,
+                "on_pace": 6,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -549,6 +564,21 @@
             },
             "PRE_RACE": {
               "locked_hkt": "2026-12-16 17:25 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.092,
+                "leaders": 0,
+                "on_pace": 2,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-16 20:33 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "SLOW（無正宗領放）",
@@ -1005,6 +1035,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 19:52 HKT",
-  "last_scan_utc": "2026-12-16T11:52:20.373412+00:00"
+  "updated_hkt": "2026-12-16 20:33 HKT",
+  "last_scan_utc": "2026-12-16T12:33:28.741739+00:00"
 }
