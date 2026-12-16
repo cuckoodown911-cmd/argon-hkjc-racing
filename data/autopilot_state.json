@@ -770,6 +770,36 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-16 22:26 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.229,
+                "leaders": 0,
+                "on_pace": 5,
+                "closers": 2
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "QPL",
+                "selection": "1,8",
+                "horse_no": [
+                  1,
+                  8
+                ],
+                "horse_name": "紅逸舍 + 佐治傳奇",
+                "model_prob": 0.31945,
+                "fair_odds": 3.13,
+                "market_odds": 4.8,
+                "ev": 0.5334,
+                "reasons": [
+                  "模型前二／三實力組合，位置Q 機率 31.9%"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         }
@@ -1050,6 +1080,6 @@
       "first_post_time": "2026-12-16T18:40:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-16 21:35 HKT",
-  "last_scan_utc": "2026-12-16T13:35:09.626065+00:00"
+  "updated_hkt": "2026-12-16 22:26 HKT",
+  "last_scan_utc": "2026-12-16T14:26:37.049342+00:00"
 }
