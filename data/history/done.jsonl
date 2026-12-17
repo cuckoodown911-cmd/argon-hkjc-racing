@@ -3916,3 +3916,174 @@
 {"k": "horse:HK_2023_J482", "runs": 20, "vet": 1}
 {"k": "horse:HK_2023_J483", "runs": 1, "vet": 0}
 {"k": "horse:HK_2023_J484", "runs": 19, "vet": 0}
+{"k": "meeting:2020-03-18", "venue": "HV", "races": 8, "runners": 96}
+{"k": "meeting:2020-03-04", "venue": "HV", "races": 8, "runners": 95}
+{"k": "meeting:2020-03-14", "venue": "ST", "races": 10, "runners": 131}
+{"k": "meeting:2020-03-11", "venue": "HV", "races": 8, "runners": 95}
+{"k": "meeting:2020-03-08", "venue": "ST", "races": 11, "runners": 137}
+{"k": "meeting:2020-03-01", "venue": "ST", "races": 10, "runners": 140}
+{"k": "meeting:2020-02-23", "venue": "ST", "races": 10, "runners": 134}
+{"k": "meeting:2020-02-19", "venue": "ST", "races": 8, "runners": 102}
+{"k": "meeting:2020-02-26", "venue": "HV", "races": 9, "runners": 105}
+{"k": "meeting:2020-02-12", "venue": "HV", "races": 8, "runners": 96}
+{"k": "meeting:2020-02-05", "venue": "HV", "races": 8, "runners": 96}
+{"k": "meeting:2020-02-16", "venue": "ST", "races": 10, "runners": 130}
+{"k": "meeting:2020-02-08", "venue": "ST", "races": 10, "runners": 132}
+{"k": "meeting:2020-02-02", "venue": "ST", "races": 10, "runners": 130}
+{"k": "meeting:2020-01-29", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2020-01-27", "venue": "ST", "races": 11, "runners": 146}
+{"k": "meeting:2020-01-22", "venue": "HV", "races": 9, "runners": 108}
+{"k": "meeting:2020-01-15", "venue": "HV", "races": 9, "runners": 107}
+{"k": "meeting:2020-01-19", "venue": "ST", "races": 10, "runners": 123}
+{"k": "meeting:2020-01-11", "venue": "ST", "races": 10, "runners": 140}
+{"k": "meeting:2020-01-08", "venue": "HV", "races": 9, "runners": 105}
+{"k": "meeting:2020-01-05", "venue": "ST", "races": 10, "runners": 133}
+{"k": "horse:HK_2014_T002", "runs": 71, "vet": 0}
+{"k": "horse:HK_2014_T112", "runs": 73, "vet": 0}
+{"k": "horse:HK_2014_T140", "runs": 55, "vet": 0}
+{"k": "horse:HK_2014_T200", "runs": 51, "vet": 0}
+{"k": "horse:HK_2014_T286", "runs": 43, "vet": 0}
+{"k": "horse:HK_2014_T306", "runs": 43, "vet": 0}
+{"k": "horse:HK_2014_T330", "runs": 38, "vet": 0}
+{"k": "horse:HK_2015_V037", "runs": 43, "vet": 0}
+{"k": "horse:HK_2015_V078", "runs": 25, "vet": 0}
+{"k": "horse:HK_2015_V110", "runs": 37, "vet": 0}
+{"k": "horse:HK_2015_V121", "runs": 35, "vet": 0}
+{"k": "horse:HK_2015_V143", "runs": 37, "vet": 0}
+{"k": "horse:HK_2015_V197", "runs": 52, "vet": 0}
+{"k": "horse:HK_2015_V222", "runs": 35, "vet": 0}
+{"k": "horse:HK_2015_V310", "runs": 41, "vet": 0}
+{"k": "horse:HK_2015_V336", "runs": 22, "vet": 0}
+{"k": "horse:HK_2015_V338", "runs": 45, "vet": 0}
+{"k": "horse:HK_2015_V362", "runs": 37, "vet": 0}
+{"k": "horse:HK_2015_V397", "runs": 25, "vet": 0}
+{"k": "horse:HK_2015_V400", "runs": 35, "vet": 0}
+{"k": "horse:HK_2015_V423", "runs": 24, "vet": 0}
+{"k": "horse:HK_2016_A009", "runs": 34, "vet": 0}
+{"k": "horse:HK_2016_A011", "runs": 28, "vet": 0}
+{"k": "horse:HK_2016_A030", "runs": 34, "vet": 0}
+{"k": "horse:HK_2016_A049", "runs": 36, "vet": 0}
+{"k": "horse:HK_2016_A051", "runs": 20, "vet": 0}
+{"k": "horse:HK_2016_A064", "runs": 35, "vet": 0}
+{"k": "horse:HK_2016_A067", "runs": 36, "vet": 0}
+{"k": "horse:HK_2016_A100", "runs": 33, "vet": 0}
+{"k": "horse:HK_2016_A186", "runs": 31, "vet": 0}
+{"k": "horse:HK_2016_A209", "runs": 47, "vet": 0}
+{"k": "horse:HK_2016_A254", "runs": 28, "vet": 0}
+{"k": "horse:HK_2016_A273", "runs": 24, "vet": 0}
+{"k": "horse:HK_2016_A334", "runs": 17, "vet": 0}
+{"k": "horse:HK_2016_A357", "runs": 30, "vet": 0}
+{"k": "horse:HK_2016_A398", "runs": 20, "vet": 0}
+{"k": "horse:HK_2016_A409", "runs": 22, "vet": 0}
+{"k": "horse:HK_2016_A427", "runs": 25, "vet": 0}
+{"k": "horse:HK_2017_B103", "runs": 4, "vet": 0}
+{"k": "horse:HK_2017_B002", "runs": 32, "vet": 0}
+{"k": "horse:HK_2017_B109", "runs": 26, "vet": 0}
+{"k": "horse:HK_2017_B124", "runs": 27, "vet": 0}
+{"k": "horse:HK_2017_B153", "runs": 15, "vet": 0}
+{"k": "horse:HK_2017_B173", "runs": 21, "vet": 0}
+{"k": "horse:HK_2017_B096", "runs": 31, "vet": 0}
+{"k": "horse:HK_2017_B203", "runs": 27, "vet": 0}
+{"k": "horse:HK_2017_B239", "runs": 21, "vet": 0}
+{"k": "horse:HK_2017_B256", "runs": 24, "vet": 0}
+{"k": "horse:HK_2017_B260", "runs": 21, "vet": 0}
+{"k": "horse:HK_2017_B261", "runs": 26, "vet": 0}
+{"k": "horse:HK_2017_B107", "runs": 29, "vet": 0}
+{"k": "horse:HK_2017_B264", "runs": 14, "vet": 0}
+{"k": "horse:HK_2017_B268", "runs": 14, "vet": 0}
+{"k": "horse:HK_2017_B275", "runs": 24, "vet": 0}
+{"k": "horse:HK_2017_B289", "runs": 12, "vet": 0}
+{"k": "horse:HK_2017_B298", "runs": 19, "vet": 0}
+{"k": "horse:HK_2017_B299", "runs": 18, "vet": 0}
+{"k": "horse:HK_2017_B309", "runs": 12, "vet": 0}
+{"k": "horse:HK_2017_B314", "runs": 25, "vet": 0}
+{"k": "horse:HK_2017_B330", "runs": 17, "vet": 0}
+{"k": "horse:HK_2017_B338", "runs": 7, "vet": 0}
+{"k": "horse:HK_2017_B355", "runs": 16, "vet": 0}
+{"k": "horse:HK_2017_B387", "runs": 9, "vet": 0}
+{"k": "horse:HK_2017_B397", "runs": 11, "vet": 0}
+{"k": "horse:HK_2017_B412", "runs": 21, "vet": 0}
+{"k": "horse:HK_2017_B448", "runs": 13, "vet": 0}
+{"k": "horse:HK_2018_C008", "runs": 14, "vet": 0}
+{"k": "horse:HK_2018_C012", "runs": 8, "vet": 0}
+{"k": "horse:HK_2018_C032", "runs": 7, "vet": 0}
+{"k": "horse:HK_2018_C038", "runs": 17, "vet": 0}
+{"k": "horse:HK_2018_C072", "runs": 5, "vet": 0}
+{"k": "horse:HK_2018_C090", "runs": 6, "vet": 0}
+{"k": "horse:HK_2018_C101", "runs": 14, "vet": 0}
+{"k": "horse:HK_2018_C114", "runs": 7, "vet": 0}
+{"k": "horse:HK_2018_C156", "runs": 6, "vet": 0}
+{"k": "horse:HK_2018_C177", "runs": 8, "vet": 0}
+{"k": "horse:HK_2018_C189", "runs": 5, "vet": 0}
+{"k": "horse:HK_2018_C209", "runs": 3, "vet": 0}
+{"k": "horse:HK_2018_C211", "runs": 15, "vet": 0}
+{"k": "horse:HK_2018_C184", "runs": 8, "vet": 0}
+{"k": "horse:HK_2018_C213", "runs": 5, "vet": 0}
+{"k": "horse:HK_2018_C294", "runs": 8, "vet": 0}
+{"k": "horse:HK_2018_C346", "runs": 3, "vet": 0}
+{"k": "horse:HK_2018_C348", "runs": 2, "vet": 0}
+{"k": "horse:HK_2018_C354", "runs": 8, "vet": 0}
+{"k": "horse:HK_2018_C398", "runs": 5, "vet": 0}
+{"k": "horse:HK_2018_C459", "runs": 3, "vet": 0}
+{"k": "horse:HK_2018_C497", "runs": 2, "vet": 0}
+{"k": "horse:HK_2018_C499", "runs": 3, "vet": 0}
+{"k": "horse:HK_2018_C529", "runs": 3, "vet": 0}
+{"k": "horse:HK_2018_C543", "runs": 3, "vet": 0}
+{"k": "horse:HK_2019_D030", "runs": 1, "vet": 0}
+{"k": "horse:HK_2019_D054", "runs": 3, "vet": 0}
+{"k": "horse:HK_2019_D062", "runs": 1, "vet": 0}
+{"k": "horse:HK_2019_D089", "runs": 1, "vet": 0}
+{"k": "horse:HK_2019_D131", "runs": 3, "vet": 0}
+{"k": "horse:HK_2019_D801", "runs": 3, "vet": 0}
+{"k": "horse:HK_2023_J488", "runs": 28, "vet": 3}
+{"k": "horse:HK_2023_J486", "runs": 23, "vet": 2}
+{"k": "horse:HK_2023_J487", "runs": 24, "vet": 1}
+{"k": "horse:HK_2023_J489", "runs": 17, "vet": 0}
+{"k": "horse:HK_2023_J490", "runs": 20, "vet": 0}
+{"k": "horse:HK_2023_J492", "runs": 6, "vet": 0}
+{"k": "horse:HK_2023_J493", "runs": 24, "vet": 0}
+{"k": "horse:HK_2023_J494", "runs": 21, "vet": 2}
+{"k": "horse:HK_2023_J495", "runs": 7, "vet": 0}
+{"k": "horse:HK_2023_J496", "runs": 11, "vet": 0}
+{"k": "horse:HK_2023_J491", "runs": 6, "vet": 0}
+{"k": "horse:HK_2023_J497", "runs": 3, "vet": 0}
+{"k": "horse:HK_2023_J498", "runs": 22, "vet": 0}
+{"k": "horse:HK_2023_J499", "runs": 14, "vet": 3}
+{"k": "horse:HK_2023_J500", "runs": 20, "vet": 1}
+{"k": "horse:HK_2023_J501", "runs": 21, "vet": 0}
+{"k": "horse:HK_2023_J503", "runs": 18, "vet": 1}
+{"k": "horse:HK_2023_J502", "runs": 23, "vet": 2}
+{"k": "horse:HK_2023_J504", "runs": 23, "vet": 3}
+{"k": "horse:HK_2023_J505", "runs": 8, "vet": 0}
+{"k": "horse:HK_2023_J506", "runs": 6, "vet": 0}
+{"k": "horse:HK_2023_J507", "runs": 6, "vet": 0}
+{"k": "horse:HK_2023_J508", "runs": 24, "vet": 3}
+{"k": "horse:HK_2023_J510", "runs": 24, "vet": 3}
+{"k": "horse:HK_2023_J509", "runs": 23, "vet": 0}
+{"k": "horse:HK_2023_J511", "runs": 15, "vet": 3}
+{"k": "horse:HK_2023_J512", "runs": 8, "vet": 0}
+{"k": "horse:HK_2023_J513", "runs": 29, "vet": 2}
+{"k": "horse:HK_2023_J514", "runs": 24, "vet": 1}
+{"k": "horse:HK_2023_J515", "runs": 20, "vet": 0}
+{"k": "horse:HK_2023_J516", "runs": 19, "vet": 2}
+{"k": "horse:HK_2023_J517", "runs": 12, "vet": 3}
+{"k": "horse:HK_2023_J518", "runs": 4, "vet": 0}
+{"k": "horse:HK_2023_J519", "runs": 15, "vet": 2}
+{"k": "horse:HK_2023_J520", "runs": 15, "vet": 3}
+{"k": "horse:HK_2023_J521", "runs": 7, "vet": 0}
+{"k": "horse:HK_2023_J522", "runs": 2, "vet": 0}
+{"k": "horse:HK_2023_J523", "runs": 15, "vet": 0}
+{"k": "horse:HK_2023_J524", "runs": 19, "vet": 3}
+{"k": "horse:HK_2023_J525", "runs": 4, "vet": 0}
+{"k": "horse:HK_2023_J529", "runs": 27, "vet": 3}
+{"k": "horse:HK_2023_J530", "runs": 27, "vet": 0}
+{"k": "horse:HK_2023_J531", "runs": 34, "vet": 0}
+{"k": "horse:HK_2023_J532", "runs": 26, "vet": 2}
+{"k": "horse:HK_2023_J534", "runs": 24, "vet": 5}
+{"k": "horse:HK_2023_J535", "runs": 28, "vet": 2}
+{"k": "horse:HK_2023_J536", "runs": 27, "vet": 1}
+{"k": "horse:HK_2023_J537", "runs": 29, "vet": 2}
+{"k": "horse:HK_2023_J538", "runs": 19, "vet": 0}
+{"k": "horse:HK_2023_J533", "runs": 28, "vet": 3}
+{"k": "horse:HK_2023_J539", "runs": 13, "vet": 0}
+{"k": "horse:HK_2023_J540", "runs": 29, "vet": 4}
