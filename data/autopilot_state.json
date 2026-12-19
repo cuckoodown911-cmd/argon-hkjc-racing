@@ -1363,6 +1363,34 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-19 22:55 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.193,
+                "leaders": 1,
+                "on_pace": 2,
+                "closers": 1
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "3",
+                "horse_no": 3,
+                "horse_name": "一世美麗",
+                "model_prob": 0.58799,
+                "fair_odds": 1.7,
+                "market_odds": 1.9,
+                "ev": 0.1172,
+                "reasons": [
+                  "步速配合（ON_PACE／SOFT_LEAD（單頭慢放））",
+                  "騎師（Z Purton）入圍率高於均值"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -1381,6 +1409,35 @@
               "decision": "PASS",
               "cancel_reasons": [],
               "primary_pick": null,
+              "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-19 22:55 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.039,
+                "leaders": 0,
+                "on_pace": 1,
+                "closers": 4
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "WIN",
+                "selection": "1",
+                "horse_no": 1,
+                "horse_name": "同心同樂",
+                "model_prob": 0.23124,
+                "fair_odds": 4.32,
+                "market_odds": 9.1,
+                "ev": 1.1043,
+                "reasons": [
+                  "步速配合（ON_PACE／SLOW（無正宗領放））",
+                  "2 檔具歷史偏差優勢",
+                  "騎師（H Y Yuen）入圍率高於均值"
+                ]
+              },
               "favourite_traps": []
             }
           }
@@ -1792,6 +1849,6 @@
       "last_post_time": "2026-12-20T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-19 21:55 HKT",
-  "last_scan_utc": "2026-12-19T13:55:41.238556+00:00"
+  "updated_hkt": "2026-12-19 22:55 HKT",
+  "last_scan_utc": "2026-12-19T14:55:57.694189+00:00"
 }
