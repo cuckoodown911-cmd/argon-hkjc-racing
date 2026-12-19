@@ -1215,6 +1215,33 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-19 20:34 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.271,
+                "leaders": 1,
+                "on_pace": 3,
+                "closers": 2
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "10",
+                "horse_no": 10,
+                "horse_name": "爆熱",
+                "model_prob": 0.46563,
+                "fair_odds": 2.15,
+                "market_odds": 3.1,
+                "ev": 0.4435,
+                "reasons": [
+                  "步速配合（ON_PACE／SOFT_LEAD（單頭慢放））"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -1720,6 +1747,6 @@
       "last_post_time": "2026-12-20T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-19 19:56 HKT",
-  "last_scan_utc": "2026-12-19T11:56:58.462433+00:00"
+  "updated_hkt": "2026-12-19 20:34 HKT",
+  "last_scan_utc": "2026-12-19T12:34:59.340510+00:00"
 }
