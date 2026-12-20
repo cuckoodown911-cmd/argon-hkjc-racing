@@ -1383,6 +1383,33 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-20 12:55 HKT",
+              "going": "SEALED",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.271,
+                "leaders": 1,
+                "on_pace": 3,
+                "closers": 2
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "11",
+                "horse_no": 11,
+                "horse_name": "猛將兄",
+                "model_prob": 0.51738,
+                "fair_odds": 1.93,
+                "market_odds": 2.3,
+                "ev": 0.19,
+                "reasons": [
+                  "騎師（Z Purton）入圍率高於均值"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -1731,6 +1758,52 @@
                     "檔位不利（9 檔，歷史同場偏差 -5.4%）",
                     "步速形勢不利（LEADER 遇 FAST（多馬搶放偏快））",
                     "市場過熱（模型勝率 6.4% vs 市場隱含 20.8%）"
+                  ]
+                }
+              ]
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-20 12:55 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "FAST（多馬搶放偏快）",
+                "pressure": 0.671,
+                "leaders": 4,
+                "on_pace": 3,
+                "closers": 3
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "WIN",
+                "selection": "9",
+                "horse_no": 9,
+                "horse_name": "小霸王",
+                "model_prob": 0.21793,
+                "fair_odds": 4.59,
+                "market_odds": 6.8,
+                "ev": 0.4819,
+                "reasons": [
+                  "近績輸馬位指標突出",
+                  "末段 400m 標準化速度強（+0.65σ）",
+                  "步速配合（CLOSER／FAST（多馬搶放偏快））",
+                  "2 檔具歷史偏差優勢"
+                ]
+              },
+              "favourite_traps": [
+                {
+                  "horse_no": 7,
+                  "horse_name": "正本巨星",
+                  "horse_name_en": "MEGASTAR HEART",
+                  "market_rank": 1,
+                  "market_win_odds": 3.0,
+                  "market_implied_prob": 0.2707,
+                  "model_win_prob": 0.06364,
+                  "model_place_prob": 0.2079,
+                  "flags": [
+                    "檔位不利（9 檔，歷史同場偏差 -5.4%）",
+                    "步速形勢不利（LEADER 遇 FAST（多馬搶放偏快））",
+                    "市場過熱（模型勝率 6.4% vs 市場隱含 27.1%）"
                   ]
                 }
               ]
@@ -2155,6 +2228,6 @@
       "last_post_time": "2026-12-20T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-20 12:15 HKT",
-  "last_scan_utc": "2026-12-20T04:15:44.478466+00:00"
+  "updated_hkt": "2026-12-20 12:56 HKT",
+  "last_scan_utc": "2026-12-20T04:56:00.772392+00:00"
 }
