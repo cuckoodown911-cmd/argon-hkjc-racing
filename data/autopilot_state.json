@@ -1219,6 +1219,33 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-20 12:15 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.311,
+                "leaders": 1,
+                "on_pace": 5,
+                "closers": 5
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "14",
+                "horse_no": 14,
+                "horse_name": "快樂老撾",
+                "model_prob": 0.46009,
+                "fair_odds": 2.17,
+                "market_odds": 2.5,
+                "ev": 0.1502,
+                "reasons": [
+                  "騎師（H Y Yuen）入圍率高於均值"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -1256,6 +1283,21 @@
             },
             "PRE_RACE": {
               "locked_hkt": "2026-12-20 09:36 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.154,
+                "leaders": 1,
+                "on_pace": 1,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-20 12:15 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "SOFT_LEAD（單頭慢放）",
@@ -1535,6 +1577,21 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-20 12:15 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.193,
+                "leaders": 1,
+                "on_pace": 2,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -1576,6 +1633,35 @@
                 "fair_odds": 4.32,
                 "market_odds": 9.1,
                 "ev": 1.1043,
+                "reasons": [
+                  "步速配合（ON_PACE／SLOW（無正宗領放））",
+                  "2 檔具歷史偏差優勢",
+                  "騎師（H Y Yuen）入圍率高於均值"
+                ]
+              },
+              "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-20 12:15 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.039,
+                "leaders": 0,
+                "on_pace": 1,
+                "closers": 4
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "WIN",
+                "selection": "1",
+                "horse_no": 1,
+                "horse_name": "同心同樂",
+                "model_prob": 0.23124,
+                "fair_odds": 4.32,
+                "market_odds": 8.8,
+                "ev": 1.0349,
                 "reasons": [
                   "步速配合（ON_PACE／SLOW（無正宗領放））",
                   "2 檔具歷史偏差優勢",
@@ -2069,6 +2155,6 @@
       "last_post_time": "2026-12-20T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-20 11:30 HKT",
-  "last_scan_utc": "2026-12-20T03:30:18.096293+00:00"
+  "updated_hkt": "2026-12-20 12:15 HKT",
+  "last_scan_utc": "2026-12-20T04:15:44.478466+00:00"
 }
