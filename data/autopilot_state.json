@@ -2021,6 +2021,36 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-20 16:59 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.157,
+                "leaders": 0,
+                "on_pace": 4,
+                "closers": 2
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "QPL",
+                "selection": "4,5",
+                "horse_no": [
+                  4,
+                  5
+                ],
+                "horse_name": "嵐臣 + 友瑩亮",
+                "model_prob": 0.25223,
+                "fair_odds": 3.96,
+                "market_odds": 4.8,
+                "ev": 0.2107,
+                "reasons": [
+                  "模型前二／三實力組合，位置Q 機率 25.2%"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         }
@@ -2393,6 +2423,6 @@
       "last_post_time": "2026-12-20T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-20 16:21 HKT",
-  "last_scan_utc": "2026-12-20T08:21:10.192371+00:00"
+  "updated_hkt": "2026-12-20 16:59 HKT",
+  "last_scan_utc": "2026-12-20T08:59:58.656570+00:00"
 }
