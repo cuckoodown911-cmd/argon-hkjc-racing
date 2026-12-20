@@ -1896,6 +1896,52 @@
                   ]
                 }
               ]
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-20 16:20 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "FAST（多馬搶放偏快）",
+                "pressure": 0.671,
+                "leaders": 4,
+                "on_pace": 3,
+                "closers": 3
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "9",
+                "horse_no": 9,
+                "horse_name": "小霸王",
+                "model_prob": 0.53725,
+                "fair_odds": 1.86,
+                "market_odds": 2.4,
+                "ev": 0.2894,
+                "reasons": [
+                  "近績輸馬位指標突出",
+                  "末段 400m 標準化速度強（+0.65σ）",
+                  "步速配合（CLOSER／FAST（多馬搶放偏快））",
+                  "2 檔具歷史偏差優勢"
+                ]
+              },
+              "favourite_traps": [
+                {
+                  "horse_no": 7,
+                  "horse_name": "正本巨星",
+                  "horse_name_en": "MEGASTAR HEART",
+                  "market_rank": 1,
+                  "market_win_odds": 3.1,
+                  "market_implied_prob": 0.2616,
+                  "model_win_prob": 0.06366,
+                  "model_place_prob": 0.20796,
+                  "flags": [
+                    "檔位不利（9 檔，歷史同場偏差 -5.4%）",
+                    "步速形勢不利（LEADER 遇 FAST（多馬搶放偏快））",
+                    "市場過熱（模型勝率 6.4% vs 市場隱含 26.2%）"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -2347,6 +2393,6 @@
       "last_post_time": "2026-12-20T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-20 15:38 HKT",
-  "last_scan_utc": "2026-12-20T07:38:20.217059+00:00"
+  "updated_hkt": "2026-12-20 16:21 HKT",
+  "last_scan_utc": "2026-12-20T08:21:10.192371+00:00"
 }
