@@ -1360,6 +1360,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-20 10:24 HKT",
+              "going": "SEALED",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.404,
+                "leaders": 2,
+                "on_pace": 3,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -2009,6 +2024,6 @@
       "last_post_time": "2026-12-20T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-20 09:36 HKT",
-  "last_scan_utc": "2026-12-20T01:36:57.607279+00:00"
+  "updated_hkt": "2026-12-20 10:25 HKT",
+  "last_scan_utc": "2026-12-20T02:25:19.847581+00:00"
 }
