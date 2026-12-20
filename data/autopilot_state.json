@@ -1459,6 +1459,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-20 13:26 HKT",
+              "going": "SEALED",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.404,
+                "leaders": 2,
+                "on_pace": 3,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -1856,6 +1871,36 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-20 13:26 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.157,
+                "leaders": 0,
+                "on_pace": 4,
+                "closers": 2
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "5",
+                "horse_no": 5,
+                "horse_name": "嵐臣",
+                "model_prob": 0.67053,
+                "fair_odds": 1.49,
+                "market_odds": 1.9,
+                "ev": 0.274,
+                "reasons": [
+                  "近績輸馬位指標突出",
+                  "末段 400m 標準化速度強（+0.57σ）",
+                  "步速配合（ON_PACE／SLOW（無正宗領放））",
+                  "騎師（Z Purton）入圍率高於均值"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         }
@@ -2228,6 +2273,6 @@
       "last_post_time": "2026-12-20T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-20 12:56 HKT",
-  "last_scan_utc": "2026-12-20T04:56:00.772392+00:00"
+  "updated_hkt": "2026-12-20 13:26 HKT",
+  "last_scan_utc": "2026-12-20T05:26:53.618799+00:00"
 }
