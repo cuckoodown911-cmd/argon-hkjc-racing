@@ -1664,6 +1664,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-20 15:37 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.193,
+                "leaders": 1,
+                "on_pace": 2,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -1734,6 +1749,35 @@
                 "fair_odds": 4.32,
                 "market_odds": 8.8,
                 "ev": 1.0349,
+                "reasons": [
+                  "步速配合（ON_PACE／SLOW（無正宗領放））",
+                  "2 檔具歷史偏差優勢",
+                  "騎師（H Y Yuen）入圍率高於均值"
+                ]
+              },
+              "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-20 15:37 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.039,
+                "leaders": 0,
+                "on_pace": 1,
+                "closers": 4
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "WIN",
+                "selection": "1",
+                "horse_no": 1,
+                "horse_name": "同心同樂",
+                "model_prob": 0.23127,
+                "fair_odds": 4.32,
+                "market_odds": 9.1,
+                "ev": 1.1046,
                 "reasons": [
                   "步速配合（ON_PACE／SLOW（無正宗領放））",
                   "2 檔具歷史偏差優勢",
@@ -2303,6 +2347,6 @@
       "last_post_time": "2026-12-20T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-20 14:49 HKT",
-  "last_scan_utc": "2026-12-20T06:49:00.398195+00:00"
+  "updated_hkt": "2026-12-20 15:38 HKT",
+  "last_scan_utc": "2026-12-20T07:38:20.217059+00:00"
 }
