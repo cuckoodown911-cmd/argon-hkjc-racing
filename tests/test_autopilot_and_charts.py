@@ -105,6 +105,73 @@ class AutopilotAndChartTests(unittest.TestCase):
         self.assertIn("<polyline", s_pop)
         self.assertIn("<polyline", r_pop)
 
+    def test_p0_final_guard_never_switches_horse_and_cancels_on_drift_or_jockey(self):
+        from hkjc_racing.autopilot import resolve_final_guard
+
+        prev_stages = {
+            "PRE_RACE": {
+                "going": "GOOD",
+                "pace_map": {"leaders": 2},
+                "primary_pick": {
+                    "bet_type": "PLACE",
+                    "selection": "10",
+                    "horse_no": 10,
+                    "horse_name": "爆熱",
+                    "jockey": "Z Purton",
+                    "jockey_skill": 0.42,
+                    "market_odds": 2.5,
+                    "model_prob": 0.48,
+                },
+            }
+        }
+        pred_ok = {
+            "race_no": 4,
+            "going": "GOOD",
+            "pace_map": {"leaders": 2},
+            "runners": [
+                {"horse_no": 10, "jockey": "Z Purton", "jockey_skill": 0.42, "features": {"vet_flag_recent": 0.0}, "vet_30d": 0.0, "tw_stop_work_flag": 0.0},
+                {"horse_no": 11, "jockey": "H Bowman", "jockey_skill": 0.38, "features": {"vet_flag_recent": 0.0}, "vet_30d": 0.0, "tw_stop_work_flag": 0.0},
+            ],
+        }
+        # 1) 正常情況：必保留 #10，絕不換成 #11，僅更新臨場參考水位
+        dec, pk, reasons = resolve_final_guard(prev_stages, pred_ok, [], {"WIN": {10: 7.0, 11: 6.0}, "PLA": {10: 2.7, 11: 2.2}})
+        self.assertEqual(dec, "GO")
+        self.assertEqual(pk["selection"], "10")
+        self.assertEqual(pk["market_odds"], 2.7)
+        self.assertEqual(reasons, [])
+
+        # 2) 臨場漂冷 >= +30%（2.5 -> 3.4, +36%）→ CANCEL #10，絕不換馬
+        dec2, pk2, reasons2 = resolve_final_guard(prev_stages, pred_ok, [], {"WIN": {10: 12.0}, "PLA": {10: 3.4}})
+        self.assertEqual(dec2, "CANCEL")
+        self.assertEqual(pk2["selection"], "10")
+        self.assertTrue(any("漂冷" in r for r in reasons2))
+
+        # 3) 臨場騎師大幅降級（0.42 -> 0.25, -0.17 <= -0.08）→ CANCEL #10
+        pred_jdrop = dict(pred_ok, runners=[dict(pred_ok["runners"][0], jockey="Weak Rider", jockey_skill=0.25)])
+        dec3, pk3, reasons3 = resolve_final_guard(prev_stages, pred_jdrop, [], {"PLA": {10: 2.6}})
+        self.assertEqual(dec3, "CANCEL")
+        self.assertEqual(pk3["selection"], "10")
+        self.assertTrue(any("騎師大幅降級" in r for r in reasons3))
+
+        # 4) 前期完全無鎖定心水 → FINAL_GUARD 只能 PASS，絕不臨場新開單
+        dec4, pk4, _ = resolve_final_guard({"PRE_RACE": {"primary_pick": None}}, pred_ok, [], {"PLA": {10: 2.5}})
+        self.assertEqual(dec4, "PASS")
+        self.assertIsNone(pk4)
+
+    def test_p0_sim_tag_shown_when_validation_gate_not_passed(self):
+        from hkjc_racing.autopilot import SIM_TAG, render_autopilot_latest_md
+        from hkjc_racing.model import PlackettLuceModel
+
+        m_fail = PlackettLuceModel()
+        m_fail.validation_gate_passed = False
+        md_fail = render_autopilot_latest_md({"race_date": "2026-12-23", "venue": "HV"}, [], {"races": {}}, m_fail, [])
+        self.assertIn(SIM_TAG, md_fail)
+
+        m_pass = PlackettLuceModel()
+        m_pass.validation_gate_passed = True
+        md_pass = render_autopilot_latest_md({"race_date": "2026-12-23", "venue": "HV"}, [], {"races": {}}, m_pass, [])
+        self.assertNotIn(SIM_TAG, md_pass)
+
 
 if __name__ == "__main__":
     unittest.main()

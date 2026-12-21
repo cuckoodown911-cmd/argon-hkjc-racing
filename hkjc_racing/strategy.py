@@ -1,9 +1,11 @@
-"""純實力模型後嘅市場對照、選馬紀律（零無謂風險）與焦點熱門排雷區。
+"""後置市場融合決策層、反 Winner's Curse 選馬紀律、分層結構排雷與臨場硬紅線 v2.0。
 
-嚴格分層：
-- 馬會賠率（WIN / PLA / QPL）只允許喺本模組（模型輸出機率之後嘅最後一步）出現，
-  用作計算期望值（EV）、飛數走勢對比，同埋識別「過熱大熱門陷阱（排雷）」。
-- 寧缺勿濫：拒絕為紙面 EV 追極低勝率大冷門，並對新馬過多／冷啟動不確定場次自動避戰。
+v2.0 升級（對應大腦審閱 P0 / P2 / P3 清單）：
+1. 廢除「用純模型 EV 排序揀最高 EV（Winner's Curse 放大器）」，改為使用 Bill Benter 兩階段後置融合機率
+   `p_blend` 計算 `EV_blend`，並加設 **EV 上限帽**（`min_ev <= EV_blend <= max_ev`），優先揀高可防守機率注項。
+2. 重設「焦點熱門排雷區」：完全移除 `model_p < market_p`（避免誤捕 2 倍超級大熱），只用純結構性負面因子
+   （非直路外檔、升班重磅、30 日內／嚴重獸醫、久休／大敗、步速燒胎、騎師降級），並按 `1.5–2.8` 與 `2.8–4.5` 兩層獨立檢驗。
+3. 收緊 `FINAL_GUARD` 臨場 `CANCEL` 硬紅線：臨場漂冷 `>= +30%`、騎師降級 `<= -0.08`、退賽、易配、軟爛地、獸醫紅旗。
 """
 
 from __future__ import annotations
@@ -11,42 +13,49 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from hkjc_racing.model import apply_benter_blend_to_pred
+
 
 @dataclass
 class StrategyConfig:
-    """實戰選馬與排雷門檻（所有數值須經 Phase 3 Walk-Forward 盲測核實）。"""
+    """v2.0 實戰選馬與排雷門檻（所有數值須經 Walk-Forward 0 回扣盲測核實）。"""
 
     # 場次風險過濾（冷啟動／新馬過多）
     max_low_exp_ratio: float = 0.45
     min_pick_prior_runs: int = 2
     skip_griffin: bool = True
 
-    # 獨贏（Win）：可防守勝率＋正 EV，唔博極低勝率冷門
-    win_min_prob: float = 0.19
-    win_max_odds: float = 12.0
-    win_min_ev: float = 0.08
+    # 獨贏（Win）：高勝率底線 ＋ 適度正 EV_blend 區間（加設上限帽防 Winner's Curse）
+    win_min_prob: float = 0.18
+    win_max_odds: float = 10.0
+    win_min_ev: float = 0.03
+    win_max_ev: float = 0.22
 
-    # 位置（Place）：可防守入圍率＋正 EV
+    # 位置（Place）：高可防守入圍率 ＋ 適度正 EV_blend 區間
     place_min_prob: float = 0.45
-    place_max_odds: float = 5.0
-    place_min_ev: float = 0.06
+    place_max_odds: float = 4.5
+    place_min_ev: float = 0.03
+    place_max_ev: float = 0.22
 
-    # 位置Q（QPL）：頭兩選組合入圍率＋正 EV
-    qpl_min_prob: float = 0.25
-    qpl_max_odds: float = 12.0
-    qpl_min_ev: float = 0.08
+    # 位置Q（QPL）：模型＋融合前列組合 ＋ 適度正 EV_blend 區間
+    qpl_min_prob: float = 0.24
+    qpl_max_odds: float = 10.0
+    qpl_min_ev: float = 0.04
+    qpl_max_ev: float = 0.28
 
-    # 焦點熱門排雷門檻
+    # 焦點熱門排雷範圍（只查 1.5–4.5 倍熱門，按 1.5–2.8 / 2.8–4.5 分層驗證）
+    fav_min_odds: float = 1.5
     fav_max_odds: float = 4.5
-    fav_overbet_ratio: float = 0.70  # 模型勝率 < 市場隱含勝率 × 0.70 視為明顯過熱
+    trap_min_struct_flags: int = 2
 
     # 臨場紅線（FINAL_GUARD 觸發 CANCEL）
-    max_adverse_drift_pct: float = 0.35  # 賠率逆向上升 ≥35%（飛數散水）
+    max_adverse_drift_pct: float = 0.30  # 較前期鎖定漂冷 >= +30%（聰明錢棄馬警告）
+    max_jockey_downgrade: float = -0.08  # 臨時易配騎師戰力大幅降級
     bad_goings: tuple[str, ...] = ("SOFT", "HEAVY", "YIELDING TO SOFT")
 
 
 def market_implied_probs(win_odds_by_no: dict[int, float]) -> dict[int, float]:
-    """把獨贏賠率去抽水（正規化）成市場隱含勝率，只作事後對比與排雷。"""
+    """把獨贏賠率去抽水（正規化）成市場隱含勝率，只作後置融合與分層參考。"""
     inv = {no: 1.0 / o for no, o in win_odds_by_no.items() if o and o > 1.0}
     tot = sum(inv.values())
     if tot <= 0:
@@ -54,64 +63,88 @@ def market_implied_probs(win_odds_by_no: dict[int, float]) -> dict[int, float]:
     return {no: v / tot for no, v in inv.items()}
 
 
+def odds_tier(win_odds: float) -> str:
+    if win_odds < 2.8:
+        return "1.5-2.8"
+    return "2.8-4.5"
+
+
 def detect_favourite_traps(
     pred: dict[str, Any],
     win_odds_by_no: dict[int, float],
     cfg: StrategyConfig = StrategyConfig(),
 ) -> list[dict[str, Any]]:
-    """焦點熱門排雷區：檢查頭 1–2 熱門有冇客觀結構性風險（檔位、步速、升班重磅、久休、獸醫、過熱）。"""
+    """v2.0 純結構焦點熱門排雷區（完全移除 model_p < market_p，防誤捕超級大熱）。"""
     if not win_odds_by_no:
         return []
     mkt_probs = market_implied_probs(win_odds_by_no)
     by_no = {int(r["horse_no"]): r for r in pred["runners"] if r.get("horse_no") is not None}
     ranked_favs = sorted(
-        [(o, no) for no, o in win_odds_by_no.items() if o and o > 1.0 and no in by_no],
+        [(o, no) for no, o in win_odds_by_no.items() if o and cfg.fav_min_odds <= o <= cfg.fav_max_odds and no in by_no],
         key=lambda t: t[0],
     )[:2]
 
+    venue = str(pred.get("venue") or "").upper()
+    track = str(pred.get("track") or "").upper()
+    dist = int(pred.get("distance") or 1200)
+    is_st_1000 = venue == "ST" and track == "TURF" and dist == 1000
     pace = pred["pace_map"]
+
     traps: list[dict[str, Any]] = []
     for rank_i, (odds, no) in enumerate(ranked_favs, start=1):
-        if odds > cfg.fav_max_odds and rank_i > 1:
-            continue
         r = by_no[no]
         f = r["features"]
         struct_flags: list[str] = []
 
-        # 1. 檔位劣勢
-        if f["draw_bias_top3"] <= -0.04 or (pred["venue"] == "HV" and (r["draw"] or 0) >= 11) or (pred["venue"] == "ST" and (r["draw"] or 0) >= 13):
-            struct_flags.append(f"檔位不利（{r['draw']} 檔，歷史同場偏差 {f['draw_bias_top3']:+.1%}）")
-        # 2. 步速不利
-        if f["pace_fit"] <= -0.45:
-            struct_flags.append(f"步速形勢不利（{r['run_style']} 遇 {pace['label']}）")
-        # 3. 升班兼負重磅
-        if f["class_delta"] >= 0.8 and f["wt_rel"] >= 0.35:
+        # 1. 非直路外檔劣勢（絕不誤罰沙田 1000m 直路外檔！）
+        draw = int(r["draw"] or 0)
+        if not is_st_1000 and (
+            (venue == "HV" and draw >= 10)
+            or (venue == "ST" and draw >= 12)
+            or f.get("draw_bias_top3", 0.0) <= -0.04
+        ):
+            struct_flags.append(f"非直路外檔不利（{draw} 檔，歷史偏差 {f.get('draw_bias_top3', 0.0):+.1%}）")
+
+        # 2. 升班加磅
+        if f.get("class_delta", 0.0) >= 0.8 and (f.get("wt_rel", 0.0) >= 0.30 or f.get("wt_delta", 0.0) >= 0.40):
             struct_flags.append(f"升班負重（{r['actual_wt']:.0f} 磅）")
-        # 4. 久休復出或獸醫紅旗
-        if f["layoff_long"] >= 1.0:
-            struct_flags.append(f"久休復出（距上仗 {r['layoff_days']} 日）")
-        if f["vet_flag_recent"] >= 1.0:
+
+        # 3. 30 日內或嚴重獸醫紅旗
+        if r.get("vet_30d", 0.0) >= 1.0 or f.get("vet_flag_recent", 0.0) >= 1.0:
             struct_flags.append("近期獸醫紀錄紅旗")
 
-        # 5. 模型明顯低於市場（過熱輔助指標，單獨唔觸發排雷，須配搭客觀結構紅旗）
-        mp = mkt_probs.get(no, 0.0)
-        overbet = mp > 0 and r["p_win"] < mp * cfg.fav_overbet_ratio
-        flags = list(struct_flags)
-        if overbet:
-            flags.append(f"市場過熱（模型勝率 {r['p_win']:.1%} vs 市場隱含 {mp:.1%}）")
+        # 4. 久休復出或上仗大敗（≥6 馬位）
+        last_lbw = r.get("last_lbw")
+        if f.get("layoff_long", 0.0) >= 1.0:
+            struct_flags.append(f"久休復出（距上仗 {r.get('layoff_days')} 日）")
+        elif last_lbw is not None and float(last_lbw) >= 6.0:
+            struct_flags.append(f"上仗大敗（輸 {float(last_lbw):.1f} 馬位）")
 
-        if len(struct_flags) >= 2 or (overbet and len(struct_flags) >= 1 and odds <= 3.5):
+        # 5. 步速嚴重不利（前領多馬搶放燒胎／慢步速極深後上）
+        if f.get("pace_fit", 0.0) <= -0.45:
+            struct_flags.append(f"步速形勢不利（{r['run_style']} 遇 {pace['label']}）")
+
+        # 6. 騎師明顯降級
+        if f.get("jockey_upgrade_delta", 0.0) <= -0.06:
+            struct_flags.append("易配騎師戰力明顯降級")
+
+        # 7. 晨操異常停操紅旗（賽前 10 日內零快跳）
+        if r.get("tw_stop_work_flag", 0.0) >= 1.0:
+            struct_flags.append("賽前 10 日內晨操零快跳（停操紅旗）")
+
+        if len(struct_flags) >= cfg.trap_min_struct_flags:
             traps.append(
                 {
                     "horse_no": no,
                     "horse_name": r.get("horse_name_ch") or r.get("horse_name"),
                     "horse_name_en": r.get("horse_name"),
                     "market_rank": rank_i,
+                    "odds_tier": odds_tier(odds),
                     "market_win_odds": round(odds, 2),
-                    "market_implied_prob": round(mp, 4),
+                    "market_implied_prob": round(mkt_probs.get(no, 0.0), 4),
                     "model_win_prob": r["p_win"],
                     "model_place_prob": r["p_place"],
-                    "flags": flags,
+                    "flags": struct_flags,
                 }
             )
     return traps
@@ -123,11 +156,26 @@ def evaluate_race_picks(
     place_odds_by_no: dict[int, float] | None = None,
     qpl_odds_by_pair: dict[str, float] | None = None,
     cfg: StrategyConfig = StrategyConfig(),
+    blend_params: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """按「零無謂風險」紀律評估單場賽事，輸出候選注項、排雷名單及棄戰原因。"""
+    """按 v2.0 紀律評估單場賽事：後置 Benter 融合 ＋ EV 上限帽 ＋ 純結構排雷。"""
     win_odds = win_odds_by_no or {}
     place_odds = place_odds_by_no or {}
     qpl_odds = qpl_odds_by_pair or {}
+
+    mkt_probs = market_implied_probs(win_odds)
+    bp = blend_params or {}
+    blend = apply_benter_blend_to_pred(
+        pred,
+        mkt_probs,
+        alpha=float(bp.get("alpha", 0.25)),
+        beta=float(bp.get("beta", 0.90)),
+        blend_place_gammas=bp.get("blend_place_gammas") or {"small": 0.85, "mid": 0.85, "large": 0.85},
+        blend_place_cal=bp.get("blend_place_cal"),
+    )
+    has_blend = bool(blend["has_blend"])
+    blend_by_no = blend["runners"]
+    blend_qpl = blend["qpl_probs"]
 
     traps = detect_favourite_traps(pred, win_odds, cfg)
     skip_reasons: list[str] = []
@@ -140,57 +188,49 @@ def evaluate_race_picks(
     if any(g in str(pred.get("going") or "").upper() for g in cfg.bad_goings):
         skip_reasons.append(f"場地掛牌屬極端軟爛地（{pred.get('going')}）")
 
-    # 按模型綜合實力排序（顯示用：即使棄戰亦提供純實力排序）
-    ranked = sorted(pred["runners"], key=lambda r: (-r["p_win"], -r["p_place"]))
+    # 輔助取值：有融合機率時用 p_blend 作決策；展示時同時保留純模型 p_win / p_place
+    def _pw(r: dict[str, Any]) -> float:
+        no = r.get("horse_no")
+        if has_blend and no is not None and int(no) in blend_by_no:
+            return blend_by_no[int(no)]["p_blend_win"]
+        return r["p_win"]
+
+    def _pp(r: dict[str, Any]) -> float:
+        no = r.get("horse_no")
+        if has_blend and no is not None and int(no) in blend_by_no:
+            return blend_by_no[int(no)]["p_blend_place"]
+        return r["p_place"]
+
+    ranked_pure = sorted(pred["runners"], key=lambda r: (-r["p_win"], -r["p_place"]))
+    ranked_dec_w = sorted(pred["runners"], key=lambda r: (-_pw(r), -r["p_win"]))
+    ranked_dec_p = sorted(pred["runners"], key=lambda r: (-_pp(r), -r["p_place"]))
+
     picks: list[dict[str, Any]] = []
 
-    if not skip_reasons:
-        # 1. 獨贏（Win）候選：只在模型前兩選且符合勝率底線＋正 EV
-        for r in ranked[:2]:
+    if not skip_reasons and has_blend:
+        # 1. 位置（Place）優先：高可防守入圍率 ＋ 適度正 EV_blend（帶上限帽）
+        for r in ranked_dec_p[:3]:
             no = r["horse_no"]
             if no is None or r["n_prior_runs"] < cfg.min_pick_prior_runs:
                 continue
-            if r["features"]["vet_flag_recent"] >= 1.0:
-                continue
-            wo = win_odds.get(int(no))
-            if wo and wo <= cfg.win_max_odds and r["p_win"] >= cfg.win_min_prob:
-                ev = r["p_win"] * wo - 1.0
-                if ev >= cfg.win_min_ev:
-                    picks.append(
-                        {
-                            "bet_type": "WIN",
-                            "selection": str(no),
-                            "horse_no": int(no),
-                            "horse_name": r.get("horse_name_ch") or r.get("horse_name"),
-                            "model_prob": r["p_win"],
-                            "fair_odds": r["fair_win_odds"],
-                            "market_odds": round(wo, 2),
-                            "ev": round(ev, 4),
-                            "reasons": _build_reasons(r, pred),
-                        }
-                    )
-                    break
-
-        # 2. 位置（Place）候選：著重高可防守入圍率
-        ranked_p = sorted(pred["runners"], key=lambda r: (-r["p_place"], -r["p_win"]))
-        for r in ranked_p[:2]:
-            no = r["horse_no"]
-            if no is None or r["n_prior_runs"] < cfg.min_pick_prior_runs:
-                continue
-            if r["features"]["vet_flag_recent"] >= 1.0:
+            if r["features"].get("vet_flag_recent", 0.0) >= 1.0 or r.get("vet_30d", 0.0) >= 1.0:
                 continue
             po = place_odds.get(int(no))
-            if po and po <= cfg.place_max_odds and r["p_place"] >= cfg.place_min_prob:
-                ev = r["p_place"] * po - 1.0
-                if ev >= cfg.place_min_ev:
+            pp = _pp(r)
+            if po and po <= cfg.place_max_odds and pp >= cfg.place_min_prob:
+                ev = pp * po - 1.0
+                if cfg.place_min_ev <= ev <= cfg.place_max_ev:
                     picks.append(
                         {
                             "bet_type": "PLACE",
                             "selection": str(no),
                             "horse_no": int(no),
                             "horse_name": r.get("horse_name_ch") or r.get("horse_name"),
-                            "model_prob": r["p_place"],
-                            "fair_odds": r["fair_place_odds"],
+                            "jockey": r.get("jockey"),
+                            "jockey_skill": r.get("jockey_skill", 0.0),
+                            "model_prob": round(pp, 5),
+                            "pure_model_prob": r["p_place"],
+                            "fair_odds": round(1.0 / max(1e-4, pp), 2),
                             "market_odds": round(po, 2),
                             "ev": round(ev, 4),
                             "reasons": _build_reasons(r, pred),
@@ -198,38 +238,80 @@ def evaluate_race_picks(
                     )
                     break
 
-        # 3. 位置Q（QPL）候選：模型前 3 匹之間組合
-        top3 = [r for r in ranked_p[:3] if r.get("horse_no") is not None and r["n_prior_runs"] >= cfg.min_pick_prior_runs and r["features"]["vet_flag_recent"] < 1.0]
+        # 2. 位置Q（QPL）：融合前列 3 匹之間組合 ＋ 適度 EV 上限帽
+        top3 = [
+            r
+            for r in ranked_dec_p[:3]
+            if r.get("horse_no") is not None
+            and r["n_prior_runs"] >= cfg.min_pick_prior_runs
+            and r["features"].get("vet_flag_recent", 0.0) < 1.0
+            and r.get("vet_30d", 0.0) < 1.0
+        ]
         best_qpl = None
         for i in range(len(top3)):
             for j in range(i + 1, len(top3)):
                 a, b = int(top3[i]["horse_no"]), int(top3[j]["horse_no"])
                 key = f"{min(a, b)},{max(a, b)}"
-                pr = pred["qpl_probs"].get(key, 0.0)
+                pr = blend_qpl.get(key, 0.0)
                 qo = qpl_odds.get(key)
                 if qo and qo <= cfg.qpl_max_odds and pr >= cfg.qpl_min_prob:
                     ev = pr * qo - 1.0
-                    if ev >= cfg.qpl_min_ev and (best_qpl is None or ev > best_qpl["ev"]):
-                        n_a = top3[i].get("horse_name_ch") or top3[i].get("horse_name")
-                        n_b = top3[j].get("horse_name_ch") or top3[j].get("horse_name")
-                        best_qpl = {
-                            "bet_type": "QPL",
-                            "selection": key,
-                            "horse_no": [min(a, b), max(a, b)],
-                            "horse_name": f"{n_a} + {n_b}",
-                            "model_prob": pr,
-                            "fair_odds": round(1.0 / max(1e-4, pr), 2),
-                            "market_odds": round(qo, 2),
-                            "ev": round(ev, 4),
-                            "reasons": [f"模型前二／三實力組合，位置Q 機率 {pr:.1%}"],
-                        }
+                    if cfg.qpl_min_ev <= ev <= cfg.qpl_max_ev:
+                        if best_qpl is None or pr > best_qpl["model_prob"]:
+                            n_a = top3[i].get("horse_name_ch") or top3[i].get("horse_name")
+                            n_b = top3[j].get("horse_name_ch") or top3[j].get("horse_name")
+                            best_qpl = {
+                                "bet_type": "QPL",
+                                "selection": key,
+                                "horse_no": [min(a, b), max(a, b)],
+                                "horse_name": f"{n_a} + {n_b}",
+                                "jockey": f"{top3[i].get('jockey','')} / {top3[j].get('jockey','')}",
+                                "jockey_skill": round(0.5 * (top3[i].get("jockey_skill", 0.0) + top3[j].get("jockey_skill", 0.0)), 4),
+                                "model_prob": round(pr, 5),
+                                "pure_model_prob": pred["qpl_probs"].get(key, 0.0),
+                                "fair_odds": round(1.0 / max(1e-4, pr), 2),
+                                "market_odds": round(qo, 2),
+                                "ev": round(ev, 4),
+                                "reasons": [f"融合前列實力組合，位置Q 機率 {pr:.1%}（EV 位於安全區間）"],
+                            }
         if best_qpl:
             picks.append(best_qpl)
 
-    # 實戰每場最多鎖定 1 個主選（寧缺勿濫：按 PLACE > WIN > QPL 或最高可防守 EV）
+        # 3. 獨贏（Win）：高勝率底線 ＋ 適度正 EV_blend（帶上限帽）
+        for r in ranked_dec_w[:2]:
+            no = r["horse_no"]
+            if no is None or r["n_prior_runs"] < cfg.min_pick_prior_runs:
+                continue
+            if r["features"].get("vet_flag_recent", 0.0) >= 1.0 or r.get("vet_30d", 0.0) >= 1.0:
+                continue
+            wo = win_odds.get(int(no))
+            pw = _pw(r)
+            if wo and wo <= cfg.win_max_odds and pw >= cfg.win_min_prob:
+                ev = pw * wo - 1.0
+                if cfg.win_min_ev <= ev <= cfg.win_max_ev:
+                    picks.append(
+                        {
+                            "bet_type": "WIN",
+                            "selection": str(no),
+                            "horse_no": int(no),
+                            "horse_name": r.get("horse_name_ch") or r.get("horse_name"),
+                            "jockey": r.get("jockey"),
+                            "jockey_skill": r.get("jockey_skill", 0.0),
+                            "model_prob": round(pw, 5),
+                            "pure_model_prob": r["p_win"],
+                            "fair_odds": round(1.0 / max(1e-4, pw), 2),
+                            "market_odds": round(wo, 2),
+                            "ev": round(ev, 4),
+                            "reasons": _build_reasons(r, pred),
+                        }
+                    )
+                    break
+
+    # 廢除「按最高 EV 排第一」！改為優先揀低波動高命中率玩法：PLACE > QPL > WIN
     primary_pick = None
     if picks:
-        picks.sort(key=lambda p: (p["ev"], p["model_prob"]), reverse=True)
+        bt_rank = {"PLACE": 0, "QPL": 1, "WIN": 2}
+        picks.sort(key=lambda p: (bt_rank.get(p["bet_type"], 9), -p["model_prob"]))
         primary_pick = picks[0]
 
     return {
@@ -244,6 +326,7 @@ def evaluate_race_picks(
         "n_starters": pred["n_starters"],
         "place_spots": pred["place_spots"],
         "pace_map": pred["pace_map"],
+        "has_blend": has_blend,
         "skip_reasons": skip_reasons,
         "top_ranked": [
             {
@@ -255,12 +338,14 @@ def evaluate_race_picks(
                 "run_style": r["run_style"],
                 "p_win": r["p_win"],
                 "p_place": r["p_place"],
+                "p_blend_win": blend_by_no[int(r["horse_no"])]["p_blend_win"] if (has_blend and r.get("horse_no") is not None and int(r["horse_no"]) in blend_by_no) else None,
+                "p_blend_place": blend_by_no[int(r["horse_no"])]["p_blend_place"] if (has_blend and r.get("horse_no") is not None and int(r["horse_no"]) in blend_by_no) else None,
                 "fair_win_odds": r["fair_win_odds"],
                 "fair_place_odds": r["fair_place_odds"],
                 "market_win_odds": win_odds.get(int(r["horse_no"])) if r.get("horse_no") is not None else None,
                 "market_place_odds": place_odds.get(int(r["horse_no"])) if r.get("horse_no") is not None else None,
             }
-            for r in ranked[:4]
+            for r in ranked_pure[:4]
         ],
         "picks": picks,
         "primary_pick": primary_pick,
@@ -271,20 +356,24 @@ def evaluate_race_picks(
 def _build_reasons(r: dict[str, Any], pred: dict[str, Any]) -> list[str]:
     f = r["features"]
     rs: list[str] = []
-    if f["ewm_lbw_score"] >= 0.55:
-        rs.append("近績輸馬位指標突出")
-    if f["last400_z"] >= 0.45:
-        rs.append(f"末段 400m 標準化速度強（+{f['last400_z']:.2f}σ）")
-    if f["pace_fit"] >= 0.30:
+    if f.get("adj_speed_fig_ewm", 0.0) >= 0.40:
+        rs.append(f"場地校正速度分突出 (+{f['adj_speed_fig_ewm']:.2f}σ)")
+    if f.get("adj_last400_z", 0.0) >= 0.45:
+        rs.append(f"末段 400m 標準化速度強 (+{f['adj_last400_z']:.2f}σ)")
+    if f.get("jockey_upgrade_delta", 0.0) >= 0.05:
+        rs.append(f"換強配騎師（{r['jockey']}）")
+    if f.get("rating_vs_last_win", 0.0) <= -0.3:
+        rs.append("評分已回落至上次贏馬水平以下")
+    if f.get("first_time_blinkers", 0.0) >= 1.0:
+        rs.append("首度加配眼罩／半罩")
+    if f.get("pace_fit", 0.0) >= 0.30:
         rs.append(f"步速配合（{r['run_style']}／{pred['pace_map']['label']}）")
-    if f["draw_bias_top3"] >= 0.025:
+    if f.get("st_1000_outer_draw", 0.0) >= 0.70:
+        rs.append(f"沙田直路外檔（{r['draw']} 檔）優勢")
+    elif f.get("draw_bias_top3", 0.0) >= 0.025:
         rs.append(f"{r['draw']} 檔具歷史偏差優勢")
-    if f["class_delta"] <= -0.8:
-        rs.append("降班角逐")
-    if f["jockey_top3"] >= 0.04:
-        rs.append(f"騎師（{r['jockey']}）入圍率高於均值")
     if not rs:
-        rs.append("綜合純實力評分居同場前列")
+        rs.append("綜合純實力與融合機率居同場前列")
     return rs[:4]
 
 
@@ -295,7 +384,7 @@ def check_red_lines(
     current_odds: dict[str, Any],
     cfg: StrategyConfig = StrategyConfig(),
 ) -> list[str]:
-    """臨場硬紅線安檢（任一觸發即轉 CANCEL，但仍留存原鎖定紀錄作賽後核銷避雷價值）。"""
+    """v2.0 臨場硬紅線安檢（任一觸發即轉 CANCEL，絕不臨場換馬）。"""
     reasons: list[str] = []
     pick = locked_record.get("primary_pick")
     if not pick:
@@ -307,7 +396,7 @@ def check_red_lines(
     if cur_going != orig_going and any(g in cur_going for g in cfg.bad_goings):
         reasons.append(f"場地掛牌突變：{orig_going} → {cur_going}")
 
-    # 2. 所選馬匹退出／易配／獸醫異動
+    # 2. 所選馬匹退出、獸醫異常、或臨場騎師明顯降級（<= -0.08）
     pick_nos = pick["horse_no"] if isinstance(pick["horse_no"], list) else [pick["horse_no"]]
     cur_by_no = {int(r["horse_no"]): r for r in current_pred["runners"] if r.get("horse_no") is not None}
     for pno in pick_nos:
@@ -315,10 +404,17 @@ def check_red_lines(
             reasons.append(f"心水 {pno} 號馬已退出")
         else:
             r = cur_by_no[pno]
-            if r["features"]["vet_flag_recent"] >= 1.0:
+            if r["features"].get("vet_flag_recent", 0.0) >= 1.0 or r.get("vet_30d", 0.0) >= 1.0:
                 reasons.append(f"心水 {pno} 號馬出現最新獸醫紅旗")
+            if r.get("tw_stop_work_flag", 0.0) >= 1.0:
+                reasons.append(f"心水 {pno} 號馬賽前 10 日內零快跳（晨操停操紅旗）")
+            if len(pick_nos) == 1 and pick.get("jockey_skill") is not None:
+                cur_js = float(r.get("jockey_skill", 0.0))
+                orig_js = float(pick["jockey_skill"])
+                if cur_js - orig_js <= cfg.max_jockey_downgrade:
+                    reasons.append(f"臨時易配騎師大幅降級（{pick.get('jockey','?')} → {r.get('jockey','?')}，{cur_js - orig_js:+.2f}）")
 
-    # 檢查馬會官方異動列表
+    # 3. 官方異動清單（退出／易配）
     rno = int(current_pred["race_no"])
     scratched_count = 0
     for ch in current_changes:
@@ -331,16 +427,14 @@ def check_red_lines(
             if cno and int(cno) in pick_nos:
                 reasons.append(f"官方公告 {cno} 號退出")
         if any(k in desc for k in ("JOCKEY", "易配")) and cno and int(cno) in pick_nos:
-            reasons.append(f"心水 {cno} 號臨時易配（{ch.get('details', '')[:40]}）")
+            reasons.append(f"官方公告 {cno} 號臨時易配（{ch.get('details', '')[:40]}）")
 
-    # 3. 同場 ≥2 匹馬退出，或關鍵領放馬退出導致步速重排
     if scratched_count >= 2:
         reasons.append(f"同場 {scratched_count} 匹馬退出，步速形勢改變")
-    elif locked_record.get("pace_map", {}).get("leaders", 0) != current_pred["pace_map"]["leaders"]:
-        if abs(locked_record["pace_map"]["leaders"] - current_pred["pace_map"]["leaders"]) >= 2:
-            reasons.append("領放馬結構出現重大變動")
+    elif abs(locked_record.get("pace_map", {}).get("leaders", 0) - current_pred["pace_map"]["leaders"]) >= 2:
+        reasons.append("領放馬結構出現重大變動")
 
-    # 4. 臨場賠率大幅逆向走水（飛數散水）
+    # 4. 臨場賠率大幅逆向漂冷（較前期鎖定升水 >= +30% → 聰明錢棄馬警告）
     orig_odds = float(pick.get("market_odds") or 0.0)
     cur_m_odds = None
     bt = pick["bet_type"]
@@ -351,8 +445,8 @@ def check_red_lines(
     elif bt == "QPL":
         cur_m_odds = (current_odds.get("QPL") or {}).get(pick["selection"])
 
-    if orig_odds > 1.0 and cur_m_odds and cur_m_odds > orig_odds * (1.0 + cfg.max_adverse_drift_pct):
+    if orig_odds > 1.0 and cur_m_odds and cur_m_odds >= orig_odds * (1.0 + cfg.max_adverse_drift_pct):
         pct = (cur_m_odds / orig_odds - 1.0) * 100.0
-        reasons.append(f"臨場逆向大幅走水（{orig_odds:.1f} → {cur_m_odds:.1f}，+{pct:.0f}%）")
+        reasons.append(f"臨場逆向大幅漂冷（{orig_odds:.1f} → {cur_m_odds:.1f}，+{pct:.0f}%，聰明錢棄馬警告）")
 
     return reasons

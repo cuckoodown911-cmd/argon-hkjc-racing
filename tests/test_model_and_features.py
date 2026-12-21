@@ -62,8 +62,44 @@ class ModelAndFeatureTests(unittest.TestCase):
 
         race2 = dict(race1, race_date="2026-01-15")
         feat2 = idx.build_race_features(race2, runners1)
-        # 經過首戰後，冠軍馬 H001 嘅 ewm_lbw_score 應明顯高於第 8 名 H008
-        self.assertGreater(feat2["runners"][0]["features"]["ewm_lbw_score"], feat2["runners"][-1]["features"]["ewm_lbw_score"])
+        # 經過首戰後，冠軍馬 H001 嘅 ewm_class_lbw 應明顯高於第 8 名 H008
+        self.assertGreater(feat2["runners"][0]["features"]["ewm_class_lbw"], feat2["runners"][-1]["features"]["ewm_class_lbw"])
+
+        # 沙田 1000m 直路外檔應走 st_1000_outer_draw 而非 turn_draw_norm
+        st1000 = dict(race2, venue="ST", track="TURF", distance=1000)
+        f1000 = idx.build_race_features(st1000, runners1)
+        self.assertGreater(f1000["runners"][-1]["features"]["st_1000_outer_draw"], 0.9)
+        self.assertEqual(f1000["runners"][-1]["features"]["turn_draw_norm"], 0.0)
+
+    def test_benter_blend_and_trackwork_zero_lookahead(self):
+        from hkjc_racing.model import benter_blend_win_probs, fit_platt_calibration
+        from hkjc_racing.trackwork import extract_trackwork_features
+
+        bw = benter_blend_win_probs([0.30, 0.20, 0.50], [0.40, 0.40, 0.20], alpha=0.5, beta=0.5)
+        self.assertAlmostEqual(sum(bw), 1.0, places=6)
+        a, b = fit_platt_calibration([0.7] * 30 + [0.2] * 30, [1.0] * 18 + [0.0] * 12 + [1.0] * 6 + [0.0] * 24)
+        self.assertGreater(a, 0.0)
+
+        recs = [
+            {"work_date": "2026-12-10", "type": "Gallop", "is_conghua": False, "is_turf": True, "last400": 23.2, "rider": "Z Purton", "is_rb": False, "has_partner": True},
+            {"work_date": "2026-12-20", "type": "Gallop", "is_conghua": False, "is_turf": False, "last400": 22.0, "rider": "H Bowman", "is_rb": False, "has_partner": False},
+        ]
+        # 2026-12-20 同日操練必須嚴格排除（Zero Lookahead）
+        tw_f, note = extract_trackwork_features(recs, "2026-12-20", "Z Purton")
+        self.assertEqual(tw_f["tw_jockey_ridden_14d"], 1.0)
+        self.assertEqual(tw_f["tw_partner_or_turf_14d"], 1.0)
+        self.assertEqual(tw_f["tw_stop_work_flag"], 0.0)
+        self.assertIn("正選騎師親試", note or "")
+
+        # 停操測試：近 10 日內只有游水零快跳
+        stop_recs = [
+            {"work_date": "2026-12-18", "type": "Swimming"},
+            {"work_date": "2026-12-16", "type": "Trotting"},
+            {"work_date": "2026-12-01", "type": "Gallop", "last400": 25.0, "rider": "R.B.", "is_rb": True, "has_partner": False},
+        ]
+        tw_stop, note_stop = extract_trackwork_features(stop_recs, "2026-12-20", "Z Purton")
+        self.assertEqual(tw_stop["tw_stop_work_flag"], 1.0)
+        self.assertIn("近10日零快跳", note_stop or "")
 
     def test_plackett_luce_recovers_positive_signal(self):
         # 構造 40 場人造賽事：特徵 0 愈高名次愈好
@@ -88,6 +124,8 @@ class ModelAndFeatureTests(unittest.TestCase):
             "race_date": "2026-12-16",
             "venue": "HV",
             "race_no": 3,
+            "track": "TURF",
+            "distance": 1650,
             "going": "SOFT",
             "pace_map": {"label": "FAST（多馬搶放偏快）", "leaders": 4},
             "runners": [
@@ -97,9 +135,13 @@ class ModelAndFeatureTests(unittest.TestCase):
                     "horse_name_ch": "過熱熱門",
                     "draw": 12,
                     "actual_wt": 135,
+                    "jockey": "Weak",
+                    "jockey_skill": -0.10,
                     "n_prior_runs": 4,
                     "run_style": "LEADER",
                     "layoff_days": 120,
+                    "vet_30d": 0.0,
+                    "tw_stop_work_flag": 0.0,
                     "p_win": 0.14,
                     "p_place": 0.38,
                     "features": {
@@ -109,6 +151,7 @@ class ModelAndFeatureTests(unittest.TestCase):
                         "wt_rel": 0.8,
                         "layoff_long": 1.0,
                         "vet_flag_recent": 0.0,
+                        "jockey_upgrade_delta": 0.0,
                     },
                 },
                 {
@@ -116,9 +159,13 @@ class ModelAndFeatureTests(unittest.TestCase):
                     "horse_name": "OTHER",
                     "draw": 2,
                     "actual_wt": 122,
+                    "jockey": "Sub",
+                    "jockey_skill": -0.05,
                     "n_prior_runs": 5,
                     "run_style": "CLOSER",
                     "layoff_days": 21,
+                    "vet_30d": 0.0,
+                    "tw_stop_work_flag": 0.0,
                     "p_win": 0.22,
                     "p_place": 0.50,
                     "features": {
@@ -128,6 +175,7 @@ class ModelAndFeatureTests(unittest.TestCase):
                         "wt_rel": -0.2,
                         "layoff_long": 0.0,
                         "vet_flag_recent": 0.0,
+                        "jockey_upgrade_delta": 0.0,
                     },
                 },
             ],
@@ -135,15 +183,17 @@ class ModelAndFeatureTests(unittest.TestCase):
         traps = detect_favourite_traps(pred, {1: 2.1, 2: 5.0}, StrategyConfig())
         self.assertEqual(len(traps), 1)
         self.assertEqual(traps[0]["horse_no"], 1)
+        self.assertEqual(traps[0]["odds_tier"], "1.5-2.8")
         self.assertGreaterEqual(len(traps[0]["flags"]), 3)
 
         locked = {
             "going": "GOOD",
             "pace_map": {"leaders": 1},
-            "primary_pick": {"bet_type": "PLACE", "selection": "2", "horse_no": 2, "market_odds": 2.0},
+            "primary_pick": {"bet_type": "PLACE", "selection": "2", "horse_no": 2, "market_odds": 2.0, "jockey": "Top", "jockey_skill": 0.08},
         }
-        red = check_red_lines(locked, pred, [], {"PLA": {2: 3.0}})
-        self.assertGreaterEqual(len(red), 2)  # 場地轉 SOFT + 領放變動 + 賠率逆向走水 +50%
+        red = check_red_lines(locked, pred, [], {"PLA": {2: 2.7}})
+        # 場地轉 SOFT + 騎師降級 (-0.13) + 領放變動 + 賠率漂冷 +35%
+        self.assertGreaterEqual(len(red), 4)
 
 
 if __name__ == "__main__":

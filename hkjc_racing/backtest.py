@@ -1,12 +1,11 @@
-"""嚴格時間滾動盲測（Walk-Forward Out-of-Sample）與模型訓練入口。
+"""嚴格時間滾動盲測 v2.0（Walk-Forward Out-of-Sample）＋ Bill Benter 兩階段融合驗證。
 
-嚴格紀律：
-1. 特徵由 HistoryIndex 按 race_date 由舊至新逐日推進，當日賽事只用 < race_date 歷史。
-2. 每個滾動測試區塊（block）嘅模型權重、溫度 τ、位置冪次 γ 只用該區塊之前嘅歷史賽事訓練與校準。
-3. 誠實報告：Win/Place LogLoss、Brier、均勻基準 vs 純實力模型 vs 市場最終賠率基準、
-   信心度分層命中率校準、官方派彩平注 ROI（扣 17.5% 抽水）、熱門排雷命中率。
-4. 歷史賽果只存最終獨贏賠率與勝出組別嘅官方派彩（冇歷史未開跑前嘅位置／位置Q 賠率），
-   所以 Place / QPL 回測以「純模型機率門檻」平注檢驗，絕不偷睇派彩過濾。
+核心驗收指標（全部 100% 嚴格時序樣本外計算，0 回扣口徑）：
+1. 純實力模型（零賠率訓練）Win LogLoss vs 均勻基準 vs 市場最終賠率基準。
+2. Bill Benter 後置融合 Combined Win LogLoss（能否嚴格打低市場基準？）＋ 平均 (α, β)。
+3. 分場容 γ ＋ Platt 校準後位置校準誤差（重點檢查 55%+ 上尾是否壓至 ±2% 內）。
+4. `p_blend` ＋ EV 上限帽策略於 WIN / PLACE / QPL 之命中率與 0 回扣平注 ROI。
+5. 純結構焦點熱門排雷區按市場賠率分層（1.5–2.8 倍 vs 2.8–4.5 倍）之 ROI 區分度。
 """
 
 from __future__ import annotations
@@ -22,8 +21,8 @@ from typing import Any
 from hkjc_racing import DATA_DIR, ROOT_DIR
 from hkjc_racing.features import HistoryIndex
 from hkjc_racing.history import HIST_DIR
-from hkjc_racing.model import PlackettLuceModel
-from hkjc_racing.strategy import StrategyConfig, detect_favourite_traps, market_implied_probs
+from hkjc_racing.model import PlackettLuceModel, apply_benter_blend_to_pred, fit_benter_blend
+from hkjc_racing.strategy import StrategyConfig, detect_favourite_traps, market_implied_probs, odds_tier
 
 HKT = timezone(timedelta(hours=8))
 MODEL_PATH = DATA_DIR / "model_latest.json"
@@ -93,13 +92,29 @@ def build_chronological_features(dataset: dict[str, Any]) -> tuple[list[dict[str
         day_races: list[dict[str, Any]] = []
         day_runners: dict[int, list[dict[str, Any]]] = {}
         for race, rns in items:
-            # 抽特徵（絕不傳入賠率／名次）
             clean_rns = [
-                {k: v for k, v in rn.items() if not k.startswith("market_") and k not in ("place", "place_raw", "lbw", "lbw_raw", "finish_time", "running_pos", "sec_pos", "sec_margin", "sec_time", "sec_200", "dead_heat")}
+                {
+                    k: v
+                    for k, v in rn.items()
+                    if not k.startswith("market_")
+                    and k
+                    not in (
+                        "place",
+                        "place_raw",
+                        "lbw",
+                        "lbw_raw",
+                        "finish_time",
+                        "running_pos",
+                        "sec_pos",
+                        "sec_margin",
+                        "sec_time",
+                        "sec_200",
+                        "dead_heat",
+                    )
+                }
                 for rn in rns
             ]
             feat = idx.build_race_features(race, clean_rns)
-            # 額外掛上事後結算所需欄位（與 features 完全分開）
             rn_by_no = {int(rn["horse_no"]): rn for rn in rns}
             for fr in feat["runners"]:
                 orig = rn_by_no[int(fr["horse_no"])]
@@ -120,18 +135,47 @@ def _div_map(divs: dict[str, list[dict[str, Any]]], pool: str) -> dict[str, floa
         c = str(row.get("comb") or "").strip()
         d = row.get("div")
         if c and d is not None:
-            # 組合號統一排序
             if "," in c:
                 nums = sorted(int(x) for x in c.split(",") if x.strip().isdigit())
                 c = ",".join(str(x) for x in nums)
-            out[c] = float(d) / 10.0  # 轉成每 $1 注回報倍數（原派彩係每 $10）
+            out[c] = float(d) / 10.0
     return out
+
+
+def _build_benter_val_items(model: PlackettLuceModel, val_races: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for rc in val_races:
+        rns = rc["runners"]
+        win_odds = {
+            int(r["horse_no"]): float(r["_eval_final_win_odds"])
+            for r in rns
+            if r.get("horse_no") is not None and r.get("_eval_final_win_odds") and float(r["_eval_final_win_odds"]) > 1.0
+        }
+        if len(win_odds) < len(rns):
+            continue
+        mkt = market_implied_probs(win_odds)
+        pred = model.predict_race(rc)
+        m_probs = [float(pr["p_win"]) for pr in pred["runners"]]
+        mk_probs = [float(mkt[int(pr["horse_no"])]) for pr in pred["runners"]]
+        win_idxs = [i for i, r in enumerate(rns) if r.get("place") == 1]
+        if not win_idxs:
+            continue
+        items.append(
+            {
+                "model_probs": m_probs,
+                "market_probs": mk_probs,
+                "win_idxs": win_idxs,
+                "places": [r.get("place") for r in rns],
+                "n_starters": len(rns),
+            }
+        )
+    return items
 
 
 def run_walkforward(
     hist_dir: Path = HIST_DIR,
-    l2: float = 30.0,
-    block_size: int = 45,
+    l2: float = 35.0,
+    block_size: int = 150,
     save_model: bool = True,
     write_report: bool = True,
 ) -> dict[str, Any]:
@@ -141,60 +185,106 @@ def run_walkforward(
     if n_total < 80:
         raise ValueError(f"歷史賽事數量過少（{n_total} 場），最少需要 80 場先可以做 Walk-Forward 盲測")
 
-    # 前 ~22% 場次作 HistoryIndex 冷啟動熱身，其後先開始訓練；再保留後段做嚴格滾動盲測
     warmup = max(30, min(200, int(n_total * 0.20)))
     first_test = max(warmup + 60, int(n_total * 0.45))
 
     oos_records: list[dict[str, Any]] = []
     block_logs: list[dict[str, Any]] = []
+    cfg = StrategyConfig()
 
     pos = first_test
+    prev_weights: list[float] | None = None
     while pos < n_total:
         end = min(n_total, pos + block_size)
         train_pool = samples[warmup:pos]
-        val_n = max(20, int(len(train_pool) * 0.20))
-        tr_fit = train_pool[:-val_n] if len(train_pool) > val_n + 25 else train_pool
-        tr_val = train_pool[-val_n:] if len(train_pool) > val_n + 25 else []
+        val_n = max(60, min(900, int(len(train_pool) * 0.25)))
+        tr_fit = train_pool[:-val_n] if len(train_pool) > val_n + 40 else train_pool
+        tr_val = train_pool[-val_n:] if len(train_pool) > val_n + 40 else []
 
         model = PlackettLuceModel(l2=l2)
-        model.fit(tr_fit)
+        model.fit(tr_fit, init_weights=prev_weights)
+        prev_weights = list(model.weights)
         if tr_val:
             model.calibrate(tr_val)
+            bparams = fit_benter_blend(_build_benter_val_items(model, tr_val))
+        else:
+            bparams = {
+                "alpha": 0.25,
+                "beta": 0.90,
+                "blend_place_gammas": dict(model.place_gammas),
+                "blend_place_cal": model.place_cal,
+            }
 
         test_block = samples[pos:end]
-        block_wll = 0.0
-        block_cnt = 0
+        block_wll = block_bll = block_mll = 0.0
+        block_cnt = block_mcnt = 0
+
         for rc in test_block:
             pred = model.predict_race(rc)
             win_odds = {
                 int(r["horse_no"]): float(r["_eval_final_win_odds"])
                 for r in rc["runners"]
-                if r.get("horse_no") is not None and r.get("_eval_final_win_odds")
+                if r.get("horse_no") is not None and r.get("_eval_final_win_odds") and float(r["_eval_final_win_odds"]) > 1.0
             }
             mkt = market_implied_probs(win_odds)
+            blend = apply_benter_blend_to_pred(
+                pred,
+                mkt,
+                alpha=bparams["alpha"],
+                beta=bparams["beta"],
+                blend_place_gammas=bparams["blend_place_gammas"],
+                blend_place_cal=bparams["blend_place_cal"],
+            )
             divs = rc["_eval_dividends"]
             win_div = _div_map(divs, "WIN")
             pla_div = _div_map(divs, "PLACE")
             qpl_div = _div_map(divs, "QUINELLA_PLACE")
 
-            traps = detect_favourite_traps(pred, win_odds, StrategyConfig())
+            traps = detect_favourite_traps(pred, win_odds, cfg)
             trap_nos = {t["horse_no"] for t in traps}
 
-            # 找出出賽馬實況
             orig_by_no = {int(r["horse_no"]): r for r in rc["runners"] if r.get("horse_no") is not None}
             winners = [int(r["horse_no"]) for r in rc["runners"] if r.get("place") == 1 and r.get("horse_no") is not None]
             if not winners:
                 continue
 
+            r_list: list[dict[str, Any]] = []
             for pr in pred["runners"]:
                 no = int(pr["horse_no"])
                 orig = orig_by_no[no]
                 plc = orig.get("place")
                 y_win = 1 if plc == 1 else 0
                 y_pla = 1 if (plc is not None and int(plc) <= pred["place_spots"]) else 0
+                br = blend["runners"].get(no) if blend["has_blend"] else None
+                pw_b = br["p_blend_win"] if br else None
+                pp_b = br["p_blend_place"] if br else None
                 if y_win:
                     block_wll -= math.log(max(1e-6, pr["p_win"]))
                     block_cnt += 1
+                    if mkt.get(no) and pw_b:
+                        block_mll -= math.log(max(1e-6, mkt[no]))
+                        block_bll -= math.log(max(1e-6, pw_b))
+                        block_mcnt += 1
+                r_list.append(
+                    {
+                        "horse_no": no,
+                        "n_prior_runs": pr["n_prior_runs"],
+                        "p_win": pr["p_win"],
+                        "p_place": pr["p_place"],
+                        "p_blend_win": pw_b,
+                        "p_blend_place": pp_b,
+                        "market_p": mkt.get(no),
+                        "final_win_odds": win_odds.get(no),
+                        "place": plc,
+                        "y_win": y_win,
+                        "y_pla": y_pla,
+                        "win_ret": win_div.get(str(no), 0.0),
+                        "pla_ret": pla_div.get(str(no), 0.0),
+                        "is_trap": no in trap_nos,
+                        "vet_recent": pr["features"].get("vet_flag_recent", 0.0),
+                        "vet_30d": pr.get("vet_30d", 0.0),
+                    }
+                )
 
             oos_records.append(
                 {
@@ -205,25 +295,9 @@ def run_walkforward(
                     "place_spots": pred["place_spots"],
                     "low_exp_ratio": pred["low_exp_ratio"],
                     "race_class": pred["race_class"],
-                    "runners": [
-                        {
-                            "horse_no": int(pr["horse_no"]),
-                            "n_prior_runs": pr["n_prior_runs"],
-                            "p_win": pr["p_win"],
-                            "p_place": pr["p_place"],
-                            "market_p": mkt.get(int(pr["horse_no"])),
-                            "final_win_odds": win_odds.get(int(pr["horse_no"])),
-                            "place": orig_by_no[int(pr["horse_no"])].get("place"),
-                            "y_win": 1 if orig_by_no[int(pr["horse_no"])].get("place") == 1 else 0,
-                            "y_pla": 1 if (orig_by_no[int(pr["horse_no"])].get("place") is not None and int(orig_by_no[int(pr["horse_no"])]["place"]) <= pred["place_spots"]) else 0,
-                            "win_ret": win_div.get(str(pr["horse_no"]), 0.0),
-                            "pla_ret": pla_div.get(str(pr["horse_no"]), 0.0),
-                            "is_trap": int(pr["horse_no"]) in trap_nos,
-                            "vet_recent": pr["features"]["vet_flag_recent"],
-                        }
-                        for pr in pred["runners"]
-                    ],
+                    "runners": r_list,
                     "qpl_probs": pred["qpl_probs"],
+                    "blend_qpl_probs": blend["qpl_probs"] if blend["has_blend"] else {},
                     "qpl_div": qpl_div,
                 }
             )
@@ -235,26 +309,68 @@ def run_walkforward(
                 "races": len(test_block),
                 "train_n": len(tr_fit),
                 "tau": model.temperature,
-                "gamma": model.place_gamma,
+                "gammas": model.place_gammas,
+                "place_cal": model.place_cal,
+                "alpha": bparams["alpha"],
+                "beta": bparams["beta"],
                 "win_logloss": round(block_wll / max(1, block_cnt), 4),
+                "blend_logloss": round(block_bll / max(1, block_mcnt), 4) if block_mcnt else None,
+                "market_logloss": round(block_mll / max(1, block_mcnt), 4) if block_mcnt else None,
             }
+        )
+        print(
+            f"  WF fold {len(block_logs):02d} [{test_block[0]['race_date']}..{test_block[-1]['race_date']}] "
+            f"winLL={block_logs[-1]['win_logloss']:.4f} blendLL={block_logs[-1]['blend_logloss']} "
+            f"mktLL={block_logs[-1]['market_logloss']} α={bparams['alpha']:.3f} β={bparams['beta']:.3f}",
+            flush=True,
         )
         pos = end
 
-    summary = _summarize_oos(oos_records, n_total, warmup, first_test, samples[0]["race_date"], samples[-1]["race_date"], block_logs)
+    summary = _summarize_oos(oos_records, n_total, warmup, first_test, samples[0]["race_date"], samples[-1]["race_date"], block_logs, cfg)
 
-    # 訓練最終生產模型（使用全部已收集歷史，最新 18% 作 τ/γ 校準）
+    # 訓練最終生產模型（使用全部已收集歷史，末端 22% 作等序校準＋Benter 融合擬合）
     prod_pool = samples[warmup:]
-    val_n = max(25, int(len(prod_pool) * 0.18))
+    val_n = max(60, min(900, int(len(prod_pool) * 0.22)))
     prod_model = PlackettLuceModel(l2=l2)
-    prod_model.fit(prod_pool[:-val_n] if len(prod_pool) > val_n + 30 else prod_pool)
-    if len(prod_pool) > val_n + 30:
-        prod_model.calibrate(prod_pool[-val_n:])
+    prod_model.fit(prod_pool[:-val_n] if len(prod_pool) > val_n + 40 else prod_pool, init_weights=prev_weights)
+    if len(prod_pool) > val_n + 40:
+        tr_val_p = prod_pool[-val_n:]
+        prod_model.calibrate(tr_val_p)
+        pb = fit_benter_blend(_build_benter_val_items(prod_model, tr_val_p))
+        prod_model.benter_alpha = pb["alpha"]
+        prod_model.benter_beta = pb["beta"]
+        prod_model.blend_place_gammas = pb["blend_place_gammas"]
+        prod_model.blend_place_cal = pb["blend_place_cal"]
+
+    # 嚴格本金保護閘口：只有 Combined LogLoss < Market LogLoss 且至少一項 0 回扣融合策略 ROI > 0 才算通過！
+    m = summary["metrics"]
+    b_strats = [summary["strategies"][k]["roi"] for k in ("blend_win_ev_cap", "blend_place_p45", "blend_qpl_p24")]
+    gate_passed = bool(
+        m["win_logloss_blend"] is not None
+        and m["win_logloss_market"] is not None
+        and m["win_logloss_blend"] < m["win_logloss_market"]
+        and any(roi > 0.0 for roi in b_strats)
+    )
+    prod_model.validation_gate_passed = gate_passed
+    prod_model.validation_summary = {
+        "oos_races": summary["dataset"]["oos_races"],
+        "win_logloss_model": m["win_logloss_model"],
+        "win_logloss_blend": m["win_logloss_blend"],
+        "win_logloss_market": m["win_logloss_market"],
+        "best_blend_roi": max(b_strats),
+    }
+
+    summary["validation_gate_passed"] = gate_passed
     summary["production_model"] = {
         "train_races": prod_model.train_races,
         "temperature": prod_model.temperature,
-        "place_gamma": prod_model.place_gamma,
-        "top_weights": prod_model.top_feature_weights(12),
+        "place_gammas": prod_model.place_gammas,
+        "place_cal": prod_model.place_cal,
+        "benter_alpha": prod_model.benter_alpha,
+        "benter_beta": prod_model.benter_beta,
+        "blend_place_gammas": prod_model.blend_place_gammas,
+        "blend_place_cal": prod_model.blend_place_cal,
+        "top_weights": prod_model.top_feature_weights(14),
     }
     if save_model:
         prod_model.save(MODEL_PATH)
@@ -272,31 +388,40 @@ def _summarize_oos(
     first_date: str,
     last_date: str,
     block_logs: list[dict[str, Any]],
+    cfg: StrategyConfig,
 ) -> dict[str, Any]:
-    win_ll_model = win_ll_unif = win_ll_mkt = 0.0
-    win_n = mkt_n = 0
+    win_ll_model = win_ll_unif = win_ll_mkt = win_ll_blend = 0.0
+    win_n = mkt_n = blend_n = 0
     pla_ll_model = pla_brier = win_brier = 0.0
-    runner_n = 0
+    pla_ll_blend = pla_brier_blend = 0.0
+    runner_n = blend_runner_n = 0
 
-    # 信心度分層校準（獨贏 & 位置）
     win_bins = [(0.0, 0.06), (0.06, 0.12), (0.12, 0.18), (0.18, 0.25), (0.25, 1.0)]
     pla_bins = [(0.0, 0.18), (0.18, 0.30), (0.30, 0.42), (0.42, 0.55), (0.55, 1.0)]
-    win_cal = [[0, 0.0, 0] for _ in win_bins]  # [n, sum_p, hits]
+    win_cal = [[0, 0.0, 0] for _ in win_bins]
     pla_cal = [[0, 0.0, 0] for _ in pla_bins]
+    bpla_cal = [[0, 0.0, 0] for _ in pla_bins]
 
-    # 策略平注回測（全部以官方派彩結算，1 注 = 1 單位）
     strats: dict[str, dict[str, float]] = {
-        "win_top1_all": {"bets": 0, "hits": 0, "ret": 0.0},
-        "win_defensive_p18": {"bets": 0, "hits": 0, "ret": 0.0},
-        "win_ev_filtered": {"bets": 0, "hits": 0, "ret": 0.0},
-        "place_top1_all": {"bets": 0, "hits": 0, "ret": 0.0},
-        "place_defensive_p45": {"bets": 0, "hits": 0, "ret": 0.0},
-        "qpl_top2_all": {"bets": 0, "hits": 0, "ret": 0.0},
-        "qpl_defensive_p25": {"bets": 0, "hits": 0, "ret": 0.0},
+        "pure_win_top1": {"bets": 0, "hits": 0, "ret": 0.0},
+        "pure_place_p45": {"bets": 0, "hits": 0, "ret": 0.0},
+        "pure_qpl_p24": {"bets": 0, "hits": 0, "ret": 0.0},
+        "blend_win_ev_cap": {"bets": 0, "hits": 0, "ret": 0.0},
+        "blend_win_ev_cap_strict": {"bets": 0, "hits": 0, "ret": 0.0},
+        "blend_place_p45": {"bets": 0, "hits": 0, "ret": 0.0},
+        "blend_qpl_p24": {"bets": 0, "hits": 0, "ret": 0.0},
     }
-    fav_stats = {
-        "flagged_trap": {"bets": 0, "wins": 0, "places": 0, "win_ret": 0.0},
-        "unflagged_fav": {"bets": 0, "wins": 0, "places": 0, "win_ret": 0.0},
+
+    # 分層熱門排雷統計（按賠率層 1.5-2.8 vs 2.8-4.5 獨立比較！）
+    trap_tiers: dict[str, dict[str, dict[str, float]]] = {
+        "1.5-2.8": {
+            "flagged": {"n": 0, "wins": 0, "places": 0, "win_ret": 0.0},
+            "unflagged": {"n": 0, "wins": 0, "places": 0, "win_ret": 0.0},
+        },
+        "2.8-4.5": {
+            "flagged": {"n": 0, "wins": 0, "places": 0, "win_ret": 0.0},
+            "unflagged": {"n": 0, "wins": 0, "places": 0, "win_ret": 0.0},
+        },
     }
 
     for rc in oos:
@@ -313,9 +438,23 @@ def _summarize_oos(
                 win_ll_model -= math.log(pw)
                 win_ll_unif -= math.log(1.0 / max(1, n_s))
                 win_n += 1
-                if r.get("market_p"):
+                # 嚴格同場配對比較市場基準 vs Benter 融合（杜絕因缺單匹賠率造成樣本偏差！）
+                if r.get("market_p") and r.get("p_blend_win"):
                     win_ll_mkt -= math.log(max(1e-6, r["market_p"]))
+                    win_ll_blend -= math.log(max(1e-6, r["p_blend_win"]))
                     mkt_n += 1
+                    blend_n += 1
+            if r.get("p_blend_place") is not None:
+                blend_runner_n += 1
+                ppb = max(1e-6, min(1.0 - 1e-6, r["p_blend_place"]))
+                pla_brier_blend += (ppb - r["y_pla"]) ** 2
+                pla_ll_blend -= r["y_pla"] * math.log(ppb) + (1 - r["y_pla"]) * math.log(1 - ppb)
+                for idx_b, (lo, hi) in enumerate(pla_bins):
+                    if lo <= ppb < hi:
+                        bpla_cal[idx_b][0] += 1
+                        bpla_cal[idx_b][1] += ppb
+                        bpla_cal[idx_b][2] += r["y_pla"]
+                        break
             for idx_b, (lo, hi) in enumerate(win_bins):
                 if lo <= pw < hi:
                     win_cal[idx_b][0] += 1
@@ -329,64 +468,93 @@ def _summarize_oos(
                     pla_cal[idx_b][2] += r["y_pla"]
                     break
 
-        # 排雷檢驗：市場頭兩熱門（賠率 ≤ 4.5）
-        favs = sorted([r for r in rns if r.get("final_win_odds") and r["final_win_odds"] <= 4.5], key=lambda x: x["final_win_odds"])[:2]
+        # P3 分層排雷檢驗（1.5–2.8 vs 2.8–4.5，同賠率層對比！）
+        favs = sorted(
+            [r for r in rns if r.get("final_win_odds") and cfg.fav_min_odds <= r["final_win_odds"] <= cfg.fav_max_odds],
+            key=lambda x: x["final_win_odds"],
+        )[:2]
         for fv in favs:
-            grp = fav_stats["flagged_trap"] if fv["is_trap"] else fav_stats["unflagged_fav"]
-            grp["bets"] += 1
+            tier = odds_tier(fv["final_win_odds"])
+            grp = trap_tiers[tier]["flagged" if fv["is_trap"] else "unflagged"]
+            grp["n"] += 1
             grp["wins"] += fv["y_win"]
             grp["places"] += fv["y_pla"]
             grp["win_ret"] += fv["win_ret"]
 
-        # 跳過極高冷啟動／新馬賽場次（零無謂風險過濾）
-        clean_race = rc["low_exp_ratio"] <= 0.45 and "GRIFFIN" not in str(rc.get("race_class") or "").upper()
+        clean_race = rc["low_exp_ratio"] <= cfg.max_low_exp_ratio and "GRIFFIN" not in str(rc.get("race_class") or "").upper()
 
+        # 純模型基準
         top_w = max(rns, key=lambda r: r["p_win"])
-        strats["win_top1_all"]["bets"] += 1
-        strats["win_top1_all"]["hits"] += top_w["y_win"]
-        strats["win_top1_all"]["ret"] += top_w["win_ret"]
-
-        if clean_race and top_w["n_prior_runs"] >= 2 and top_w["p_win"] >= 0.18 and top_w["vet_recent"] < 1.0:
-            strats["win_defensive_p18"]["bets"] += 1
-            strats["win_defensive_p18"]["hits"] += top_w["y_win"]
-            strats["win_defensive_p18"]["ret"] += top_w["win_ret"]
-
-        # 獨贏 EV 過濾（使用歷史最終獨贏賠率；門檻同 StrategyConfig）
-        if clean_race:
-            for cand in sorted(rns, key=lambda r: -r["p_win"])[:2]:
-                fo = cand.get("final_win_odds")
-                if cand["n_prior_runs"] >= 2 and cand["vet_recent"] < 1.0 and fo and fo <= 12.0 and cand["p_win"] >= 0.19:
-                    if cand["p_win"] * fo - 1.0 >= 0.08:
-                        strats["win_ev_filtered"]["bets"] += 1
-                        strats["win_ev_filtered"]["hits"] += cand["y_win"]
-                        strats["win_ev_filtered"]["ret"] += cand["win_ret"]
-                        break
+        strats["pure_win_top1"]["bets"] += 1
+        strats["pure_win_top1"]["hits"] += top_w["y_win"]
+        strats["pure_win_top1"]["ret"] += top_w["win_ret"]
 
         top_p = max(rns, key=lambda r: r["p_place"])
-        strats["place_top1_all"]["bets"] += 1
-        strats["place_top1_all"]["hits"] += top_p["y_pla"]
-        strats["place_top1_all"]["ret"] += top_p["pla_ret"]
+        if clean_race and top_p["n_prior_runs"] >= 2 and top_p["p_place"] >= cfg.place_min_prob and top_p["vet_recent"] < 1.0:
+            strats["pure_place_p45"]["bets"] += 1
+            strats["pure_place_p45"]["hits"] += top_p["y_pla"]
+            strats["pure_place_p45"]["ret"] += top_p["pla_ret"]
 
-        if clean_race and top_p["n_prior_runs"] >= 2 and top_p["p_place"] >= 0.45 and top_p["vet_recent"] < 1.0:
-            strats["place_defensive_p45"]["bets"] += 1
-            strats["place_defensive_p45"]["hits"] += top_p["y_pla"]
-            strats["place_defensive_p45"]["ret"] += top_p["pla_ret"]
-
-        # 位置Q（純模型前兩匹組合）
-        top2 = sorted(rns, key=lambda r: -r["p_place"])[:2]
-        if len(top2) == 2:
-            a, b = sorted([top2[0]["horse_no"], top2[1]["horse_no"]])
+        top2_p = sorted(rns, key=lambda r: -r["p_place"])[:2]
+        if clean_race and len(top2_p) == 2:
+            a, b = sorted([top2_p[0]["horse_no"], top2_p[1]["horse_no"]])
             qkey = f"{a},{b}"
-            qp = rc["qpl_probs"].get(qkey, 0.0)
-            qret = rc["qpl_div"].get(qkey, 0.0)
-            qhit = 1 if qret > 0 else 0
-            strats["qpl_top2_all"]["bets"] += 1
-            strats["qpl_top2_all"]["hits"] += qhit
-            strats["qpl_top2_all"]["ret"] += qret
-            if clean_race and qp >= 0.25 and top2[0]["n_prior_runs"] >= 2 and top2[1]["n_prior_runs"] >= 2:
-                strats["qpl_defensive_p25"]["bets"] += 1
-                strats["qpl_defensive_p25"]["hits"] += qhit
-                strats["qpl_defensive_p25"]["ret"] += qret
+            if rc["qpl_probs"].get(qkey, 0.0) >= cfg.qpl_min_prob and top2_p[0]["n_prior_runs"] >= 2 and top2_p[1]["n_prior_runs"] >= 2:
+                qret = rc["qpl_div"].get(qkey, 0.0)
+                strats["pure_qpl_p24"]["bets"] += 1
+                strats["pure_qpl_p24"]["hits"] += 1 if qret > 0 else 0
+                strats["pure_qpl_p24"]["ret"] += qret
+
+        # P2 Bill Benter 融合決策策略（0 回扣，含 EV 上限帽）
+        if clean_race and all(r.get("p_blend_win") is not None for r in rns):
+            # 獨贏：高勝率 + EV 上限帽 (0.03 <= EV_blend <= 0.22)
+            for cand in sorted(rns, key=lambda r: -r["p_blend_win"])[:2]:
+                fo = cand.get("final_win_odds")
+                if cand["n_prior_runs"] >= 2 and cand["vet_recent"] < 1.0 and cand["vet_30d"] < 1.0 and fo and fo <= cfg.win_max_odds and cand["p_blend_win"] >= cfg.win_min_prob:
+                    ev_b = cand["p_blend_win"] * fo - 1.0
+                    if cfg.win_min_ev <= ev_b <= cfg.win_max_ev:
+                        strats["blend_win_ev_cap"]["bets"] += 1
+                        strats["blend_win_ev_cap"]["hits"] += cand["y_win"]
+                        strats["blend_win_ev_cap"]["ret"] += cand["win_ret"]
+                        break
+
+            # 獨贏嚴格版：模型亦認同（p_model > p_market）且 EV_blend in [0.05, 0.20]
+            for cand in sorted(rns, key=lambda r: -r["p_blend_win"])[:2]:
+                fo = cand.get("final_win_odds")
+                if cand["n_prior_runs"] >= 2 and cand["vet_recent"] < 1.0 and cand["vet_30d"] < 1.0 and fo and fo <= 8.0 and cand["p_blend_win"] >= 0.20:
+                    ev_b = cand["p_blend_win"] * fo - 1.0
+                    if 0.05 <= ev_b <= 0.20 and cand["p_win"] > (cand.get("market_p") or 0.0):
+                        strats["blend_win_ev_cap_strict"]["bets"] += 1
+                        strats["blend_win_ev_cap_strict"]["hits"] += cand["y_win"]
+                        strats["blend_win_ev_cap_strict"]["ret"] += cand["win_ret"]
+                        break
+
+            # 位置：融合機率首選 p_blend_place >= 45%（歷史無開跑前位置賠率，以純融合門檻＋模型正向支持測試）
+            top_bp = max(rns, key=lambda r: r["p_blend_place"])
+            if top_bp["n_prior_runs"] >= 2 and top_bp["vet_recent"] < 1.0 and top_bp["vet_30d"] < 1.0 and top_bp["p_blend_place"] >= cfg.place_min_prob:
+                if top_bp["p_win"] >= (top_bp.get("market_p") or 0.0):  # 模型相對市場有正增量
+                    strats["blend_place_p45"]["bets"] += 1
+                    strats["blend_place_p45"]["hits"] += top_bp["y_pla"]
+                    strats["blend_place_p45"]["ret"] += top_bp["pla_ret"]
+
+            # 位置Q：融合前列兩匹組合 p_blend_qpl >= 24% 且至少一匹有純實力正向增量
+            top2_bp = sorted(rns, key=lambda r: -r["p_blend_place"])[:2]
+            if len(top2_bp) == 2:
+                a, b = sorted([top2_bp[0]["horse_no"], top2_bp[1]["horse_no"]])
+                qkey = f"{a},{b}"
+                bqp = rc["blend_qpl_probs"].get(qkey, 0.0)
+                if (
+                    bqp >= cfg.qpl_min_prob
+                    and top2_bp[0]["n_prior_runs"] >= 2
+                    and top2_bp[1]["n_prior_runs"] >= 2
+                    and top2_bp[0]["vet_recent"] < 1.0
+                    and top2_bp[1]["vet_recent"] < 1.0
+                    and (top2_bp[0]["p_win"] >= (top2_bp[0].get("market_p") or 0.0) or top2_bp[1]["p_win"] >= (top2_bp[1].get("market_p") or 0.0))
+                ):
+                    qret = rc["qpl_div"].get(qkey, 0.0)
+                    strats["blend_qpl_p24"]["bets"] += 1
+                    strats["blend_qpl_p24"]["hits"] += 1 if qret > 0 else 0
+                    strats["blend_qpl_p24"]["ret"] += qret
 
     def _fmt_strat(s: dict[str, float]) -> dict[str, Any]:
         b = int(s["bets"])
@@ -400,6 +568,39 @@ def _summarize_oos(
             "roi": round(net / b, 4) if b else 0.0,
         }
 
+    def _fmt_cal(bins, cal):
+        return [
+            {
+                "bin": f"{lo:.0%}-{hi:.0%}",
+                "n": cal[i][0],
+                "pred_mean": round(cal[i][1] / cal[i][0], 4) if cal[i][0] else 0.0,
+                "actual_rate": round(cal[i][2] / cal[i][0], 4) if cal[i][0] else 0.0,
+                "err": round((cal[i][1] - cal[i][2]) / cal[i][0], 4) if cal[i][0] else 0.0,
+            }
+            for i, (lo, hi) in enumerate(bins)
+        ]
+
+    avg_alpha = round(sum(b["alpha"] for b in block_logs) / max(1, len(block_logs)), 4)
+    avg_beta = round(sum(b["beta"] for b in block_logs) / max(1, len(block_logs)), 4)
+    wll_m = round(win_ll_model / max(1, win_n), 4)
+    wll_mk = round(win_ll_mkt / max(1, mkt_n), 4) if mkt_n else None
+    wll_b = round(win_ll_blend / max(1, blend_n), 4) if blend_n else None
+
+    trap_out: dict[str, Any] = {}
+    for tier, sub in trap_tiers.items():
+        trap_out[tier] = {}
+        for k, v in sub.items():
+            n = int(v["n"])
+            trap_out[tier][k] = {
+                "n": n,
+                "win_rate": round(v["wins"] / n, 4) if n else 0.0,
+                "place_rate": round(v["places"] / n, 4) if n else 0.0,
+                "win_roi": round((v["win_ret"] - n) / n, 4) if n else 0.0,
+            }
+        trap_out[tier]["roi_diff_flagged_minus_unflagged"] = round(
+            trap_out[tier]["flagged"]["win_roi"] - trap_out[tier]["unflagged"]["win_roi"], 4
+        )
+
     return {
         "generated_hkt": datetime.now(HKT).strftime("%Y-%m-%d %H:%M HKT"),
         "dataset": {
@@ -412,41 +613,24 @@ def _summarize_oos(
             "oos_to": oos[-1]["race_date"] if oos else None,
         },
         "metrics": {
-            "win_logloss_model": round(win_ll_model / max(1, win_n), 4),
             "win_logloss_uniform": round(win_ll_unif / max(1, win_n), 4),
-            "win_logloss_market": round(win_ll_mkt / max(1, mkt_n), 4) if mkt_n else None,
+            "win_logloss_model": wll_m,
+            "win_logloss_market": wll_mk,
+            "win_logloss_blend": wll_b,
+            "blend_vs_market_delta": round(wll_b - wll_mk, 4) if (wll_b is not None and wll_mk is not None) else None,
+            "avg_benter_alpha": avg_alpha,
+            "avg_benter_beta": avg_beta,
             "win_brier": round(win_brier / max(1, runner_n), 5),
             "place_logloss": round(pla_ll_model / max(1, runner_n), 4),
             "place_brier": round(pla_brier / max(1, runner_n), 5),
+            "blend_place_logloss": round(pla_ll_blend / max(1, blend_runner_n), 4) if blend_runner_n else None,
+            "blend_place_brier": round(pla_brier_blend / max(1, blend_runner_n), 5) if blend_runner_n else None,
         },
-        "win_calibration": [
-            {
-                "bin": f"{lo:.0%}-{hi:.0%}",
-                "n": win_cal[i][0],
-                "pred_mean": round(win_cal[i][1] / win_cal[i][0], 4) if win_cal[i][0] else 0.0,
-                "actual_rate": round(win_cal[i][2] / win_cal[i][0], 4) if win_cal[i][0] else 0.0,
-            }
-            for i, (lo, hi) in enumerate(win_bins)
-        ],
-        "place_calibration": [
-            {
-                "bin": f"{lo:.0%}-{hi:.0%}",
-                "n": pla_cal[i][0],
-                "pred_mean": round(pla_cal[i][1] / pla_cal[i][0], 4) if pla_cal[i][0] else 0.0,
-                "actual_rate": round(pla_cal[i][2] / pla_cal[i][0], 4) if pla_cal[i][0] else 0.0,
-            }
-            for i, (lo, hi) in enumerate(pla_bins)
-        ],
+        "win_calibration": _fmt_cal(win_bins, win_cal),
+        "place_calibration": _fmt_cal(pla_bins, pla_cal),
+        "blend_place_calibration": _fmt_cal(pla_bins, bpla_cal),
         "strategies": {k: _fmt_strat(v) for k, v in strats.items()},
-        "favourite_trap_check": {
-            k: {
-                "n": int(v["bets"]),
-                "win_rate": round(v["wins"] / v["bets"], 4) if v["bets"] else 0.0,
-                "place_rate": round(v["places"] / v["bets"], 4) if v["bets"] else 0.0,
-                "win_roi": round((v["win_ret"] - v["bets"]) / v["bets"], 4) if v["bets"] else 0.0,
-            }
-            for k, v in fav_stats.items()
-        },
+        "favourite_trap_stratified": trap_out,
         "blocks": block_logs,
     }
 
@@ -455,72 +639,82 @@ def render_walkforward_markdown(s: dict[str, Any]) -> str:
     ds = s["dataset"]
     m = s["metrics"]
     pm = s["production_model"]
+    gate = "✅ 通過實戰門檻" if s.get("validation_gate_passed") else "🧪 模擬進化驗證中・勿落真錢（未同時達成 Combined LogLoss < 市場 且 0 回扣 ROI > 0%）"
+    delta_s = f"{m['blend_vs_market_delta']:+.4f}" if m["blend_vs_market_delta"] is not None else "N/A"
     lines = [
-        "# HKJC 純實力模型 Walk-Forward 嚴格盲測報告",
+        "# HKJC 純實力模型 v2.0 Walk-Forward 嚴格盲測報告",
         "",
-        f"> 生成時間：{s['generated_hkt']}｜純賽馬實力特徵（**零賠率輸入**）＋ 嚴格 `race_date` 前置過濾（**Zero Lookahead**）",
+        f"> 生成時間：{s['generated_hkt']}｜狀態：**{gate}**",
+        "> 紀律：第一階段純實力訓練 **100% 零賠率輸入＋Zero Lookahead**；第二階段 Bill Benter 後置融合 `(α, β)` 嚴格於過去驗證集滾動擬合，絕無偷睇未來。",
         "",
-        "## 1. 樣本範圍與重要披露（如實交代）",
+        "## 1. 樣本範圍與資料披露",
         f"- **已入庫總賽事**：`{ds['total_races']}` 場（`{ds['date_from']}` 至 `{ds['date_to']}`）",
-        f"- **冷啟動熱身**：前 `{ds['warmup_races']}` 場只用於建立 HistoryIndex（騎練／檔位／馬匹往績）",
-        f"- **嚴格滾動樣本外盲測（OOS）**：`{ds['oos_races']}` 場（`{ds['oos_from']}` 至 `{ds['oos_to']}`），每區塊只用過去數據重新訓練與校準",
-        "- **歷史資料限制**：香港馬會歷史頁面只存最終獨贏賠率與勝出馬匹嘅官方派彩（已扣除 **17.5%** 抽水），冇歷史開跑前早盤／位置／位置Q 即時賠率快照；故位置與位置Q 盲測以**純模型機率門檻**平注結算，絕無偷睇派彩過濾。隨 GitHub Actions 持續自動回填至 2018/19 全量 8.5 季後，重新執行 `python -m hkjc_racing.cli backtest` 即可更新更長週期盲測。",
+        f"- **冷啟動熱身**：前 `{ds['warmup_races']}` 場僅用於初始化 HistoryIndex",
+        f"- **嚴格樣本外盲測（OOS）**：`{ds['oos_races']}` 場（`{ds['oos_from']}` 至 `{ds['oos_to']}`），每區塊只用過去數據重訓與校準",
+        "- **歷史賠率限制**：官方歷史賽果只存最終獨贏賠率與勝出組別派彩（0 回扣口徑，已扣 17.5% 抽水），故 Place / QPL 策略以融合機率＋純實力正向增量門檻檢驗，絕不偷睇開跑後派彩。",
         "",
-        "## 2. 機率準確度（Out-of-Sample）",
-        "| 指標 | 均勻隨機基準 | 純實力模型（零賠率） | 市場最終賠率基準（參考） |",
-        "|---|---:|---:|---:|",
-        f"| 獨贏 Win LogLoss（越低越好） | `{m['win_logloss_uniform']:.4f}` | **`{m['win_logloss_model']:.4f}`** | `{m['win_logloss_market'] if m['win_logloss_market'] is not None else 'N/A'}` |",
-        f"| 獨贏 Win Brier Score | — | `{m['win_brier']:.5f}` | — |",
-        f"| 位置 Place LogLoss | — | `{m['place_logloss']:.4f}` | — |",
-        f"| 位置 Place Brier Score | — | `{m['place_brier']:.5f}` | — |",
+        "## 2. 黃金指標：純實力 vs 市場 vs Bill Benter 兩階段融合（OOS）",
+        "| 指標 | 均勻隨機 | 純實力模型 (v2.0 零賠率) | 市場最終賠率基準 | **Benter 兩階段融合** | 融合 vs 市場 Δ |",
+        "|---|---:|---:|---:|---:|---:|",
+        f"| 獨贏 Win LogLoss（越低越好） | `{m['win_logloss_uniform']:.4f}` | **`{m['win_logloss_model']:.4f}`** | `{m['win_logloss_market']}` | **`{m['win_logloss_blend']}`** | **`{delta_s}`** |",
+        f"| 位置 Place LogLoss / Brier | — | `{m['place_logloss']:.4f}` / `{m['place_brier']:.5f}` | — | `{m['blend_place_logloss']}` / `{m['blend_place_brier']}` | — |",
+        f"- 滾動平均 Benter 融合權重：`α (純實力) = {m['avg_benter_alpha']}`、`β (市場) = {m['avg_benter_beta']}`",
         "",
-        "## 3. 信心度分層校準表（實際命中率 vs 模型預測機率）",
-        "### 獨贏（Win）分層",
-        "| 預測勝率區間 | 樣本匹次 | 模型平均勝率 | 實際勝出率 |",
-        "|---|---:|---:|---:|",
-    ]
-    for row in s["win_calibration"]:
-        lines.append(f"| {row['bin']} | {row['n']} | {row['pred_mean']:.1%} | {row['actual_rate']:.1%} |")
-    lines += [
-        "",
-        "### 位置（Place，含 ≤7 匹只派頭二規則）分層",
-        "| 預測入圍率區間 | 樣本匹次 | 模型平均入圍率 | 實際入圍率 |",
-        "|---|---:|---:|---:|",
+        "## 3. 信心度分層校準表（檢查 55%+ 上尾誤差）",
+        "### 純實力模型 位置（Place，分場容 γ ＋ 單調等序 PAVA 校準後）",
+        "| 預測入圍率區間 | 樣本匹次 | 模型平均入圍率 | 實際入圍率 | 校準誤差 (預−實) |",
+        "|---|---:|---:|---:|---:|",
     ]
     for row in s["place_calibration"]:
-        lines.append(f"| {row['bin']} | {row['n']} | {row['pred_mean']:.1%} | {row['actual_rate']:.1%} |")
+        lines.append(f"| {row['bin']} | {row['n']} | {row['pred_mean']:.1%} | {row['actual_rate']:.1%} | `{row['err']:+.1%}` |")
 
     lines += [
         "",
-        "## 4. 平注實戰策略回測（全部以官方最終派彩結算，1 注 = 1u，扣 17.5% 抽水）",
+        "### Benter 融合 位置（Place，分場容 γ ＋ 單調等序 PAVA 校準後）",
+        "| 預測入圍率區間 | 樣本匹次 | 融合平均入圍率 | 實際入圍率 | 校準誤差 (預−實) |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for row in s["blend_place_calibration"]:
+        lines.append(f"| {row['bin']} | {row['n']} | {row['pred_mean']:.1%} | {row['actual_rate']:.1%} | `{row['err']:+.1%}` |")
+
+    lines += [
+        "",
+        "## 4. 平注策略盲測（0 回扣口徑，全以官方派彩結算，1 注 = 1u）",
         "| 策略 | 注數 | 命中 | 命中率 | 淨盈虧 (u) | 平注 ROI |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     labels = {
-        "win_top1_all": "獨贏：每場模型首選（無過濾基準）",
-        "win_defensive_p18": "獨贏：可防守高勝率（p≥18%＋避新馬場）",
-        "win_ev_filtered": "獨贏：純實力＋正EV（p≥19%, EV≥8%, ≤12倍）",
-        "place_top1_all": "位置：每場模型首選（無過濾基準）",
-        "place_defensive_p45": "位置：可防守高入圍率（p≥45%＋避新馬場）",
-        "qpl_top2_all": "位置Q：每場模型前二組合（無過濾基準）",
-        "qpl_defensive_p25": "位置Q：可防守組合（p≥25%＋避新馬場）",
+        "pure_win_top1": "【純模型基準】獨贏每場首選",
+        "pure_place_p45": "【純模型基準】位置可防守 (p≥45%)",
+        "pure_qpl_p24": "【純模型基準】位置Q可防守 (p≥24%)",
+        "blend_win_ev_cap": "【Benter 融合】獨贏 EV 上限帽 (p≥18%, EV 3–22%, ≤10倍)",
+        "blend_win_ev_cap_strict": "【Benter 融合】獨贏嚴格正增量 (p≥20%, EV 5–20%, 模型>市場)",
+        "blend_place_p45": "【Benter 融合】位置可防守＋模型正增量 (p≥45%)",
+        "blend_qpl_p24": "【Benter 融合】位置Q可防守＋模型正增量 (p≥24%)",
     }
     for k, label in labels.items():
         st = s["strategies"][k]
         lines.append(f"| {label} | {st['bets']} | {st['hits']} | {st['hit_rate']:.1%} | `{st['net_u']:+.2f}u` | `{st['roi']:+.1%}` |")
 
-    ft = s["favourite_trap_check"]
     lines += [
         "",
-        "## 5. 「焦點熱門排雷區」盲測檢驗（市場頭兩熱門 ≤4.5 倍）",
-        "| 分組 | 匹次 | 實際勝出率 | 實際入圍率 | 盲追獨贏平注 ROI |",
-        "|---|---:|---:|---:|---:|",
-        f"| 被標記排雷熱門（結構風險／過熱） | {ft['flagged_trap']['n']} | {ft['flagged_trap']['win_rate']:.1%} | {ft['flagged_trap']['place_rate']:.1%} | `{ft['flagged_trap']['win_roi']:+.1%}` |",
-        f"| 未觸發排雷熱門（正常熱門） | {ft['unflagged_fav']['n']} | {ft['unflagged_fav']['win_rate']:.1%} | {ft['unflagged_fav']['place_rate']:.1%} | `{ft['unflagged_fav']['win_roi']:+.1%}` |",
+        "## 5. 「純結構焦點熱門排雷區」按賠率分層盲測（驗證同層內 ROI 差值 ≥ -5%）",
+        "| 賠率分層 | 分組 | 匹次 | 實際勝出率 | 實際入圍率 | 盲追獨贏平注 ROI | 標記−未標記 ROI 差 |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for tier, td in s["favourite_trap_stratified"].items():
+        f = td["flagged"]
+        u = td["unflagged"]
+        diff = td["roi_diff_flagged_minus_unflagged"]
+        lines.append(f"| `{tier}` 倍 | 被標記純結構排雷 | {f['n']} | {f['win_rate']:.1%} | {f['place_rate']:.1%} | `{f['win_roi']:+.1%}` | **`{diff:+.1%}`** |")
+        lines.append(f"| `{tier}` 倍 | 未觸發排雷 | {u['n']} | {u['win_rate']:.1%} | {u['place_rate']:.1%} | `{u['win_roi']:+.1%}` | — |")
+
+    lines += [
         "",
         "## 6. 生產模型參數摘要（全樣本擬合＋末端校準）",
-        f"- 訓練場數：`{pm['train_races']}`｜溫度 `τ = {pm['temperature']}`｜位置折扣冪次 `γ = {pm['place_gamma']}`",
-        "- 權重絕對值前 10 純實力特徵：" + "、".join(f"`{k}` ({v:+.3f})" for k, v in pm["top_weights"][:10]),
+        f"- 訓練場數：`{pm['train_races']}`｜溫度 `τ = {pm['temperature']}`｜分場容 `γ = {pm['place_gammas']}`｜位置 Platt `{pm['place_cal']}`",
+        f"- Benter 後置融合：`α = {pm['benter_alpha']}`、`β = {pm['benter_beta']}`｜融合位置 `γ = {pm['blend_place_gammas']}`｜Platt `{pm['blend_place_cal']}`",
+        "- 權重絕對值前 12 純實力特徵：" + "、".join(f"`{k}` ({v:+.3f})" for k, v in pm["top_weights"][:12]),
         "",
     ]
     return "\n".join(lines)

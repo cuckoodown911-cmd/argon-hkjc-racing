@@ -621,3 +621,138 @@ def parse_racecard_zh(html: str) -> list[dict[str, Any]]:
             }
         )
     return out
+
+
+# --------------------------------------------------------------------------
+# 晨操紀錄（P1.5：馬匹歷史 trackworkresult ＋ 賽日實時 localtrackwork）
+# --------------------------------------------------------------------------
+def _parse_gallop_workout(text: str, venue_track: str) -> dict[str, Any]:
+    """解析單次快跳文字，例如 '29.9 25.1 (55.0) (R.B.) Speed Baby'。"""
+    s = re.sub(r"\s+", " ", text or "").strip()
+    vt = venue_track.upper()
+    is_conghua = "CONGHUA" in vt
+    is_turf = "TURF" in vt
+    # 抽出總時間括號之前嘅各段時間，最後一段即末段 400m
+    m_tot = re.search(r"\((\d+(?:\.\d+){1,2})\)", s)
+    last400 = None
+    rider = None
+    has_partner = False
+    if m_tot:
+        before = s[: m_tot.start()]
+        secs = [float(x) for x in re.findall(r"\b(\d{2}\.\d)\b", before)]
+        if secs and 20.0 <= secs[-1] <= 36.0:
+            last400 = secs[-1]
+        after = s[m_tot.end() :].strip()
+        m_rid = re.match(r"\(([^)]+)\)\s*(.*)", after)
+        if m_rid:
+            rider = m_rid.group(1).strip()
+            tail = m_rid.group(2).strip()
+            has_partner = bool(tail and re.search(r"[A-Za-z]", tail))
+    is_rb = (rider or "").upper() in ("R.B.", "RB", "TR", "A.T.", "")
+    return {
+        "venue_track": venue_track,
+        "is_conghua": is_conghua,
+        "is_turf": is_turf,
+        "last400": last400,
+        "rider": rider,
+        "is_rb": is_rb,
+        "has_partner": has_partner,
+    }
+
+
+def parse_trackwork_horse(html: str, horse_id: str) -> list[dict[str, Any]]:
+    """解析馬匹完整歷史晨操紀錄（trackworkresult?horseid=...），保留快跳＋近期其他操練日期。"""
+    tables = parse_tables(html)
+    _verify_brand(tables, horse_id, "trackwork")
+    t = _find(tables, lambda tb: tb.texts()[0][:4] == ["Date", "Type", "Racecourse/Track", "Workouts"])
+    if not t:
+        return []
+    out: list[dict[str, Any]] = []
+    for row in t.texts()[1:]:
+        if len(row) < 4:
+            continue
+        iso = dmy_to_iso(row[0])
+        if not iso:
+            continue
+        wtype = row[1].strip()
+        vt = row[2].strip()
+        wrk = row[3].strip()
+        if wtype == "Gallop":
+            info = _parse_gallop_workout(wrk, vt)
+            out.append({"horse_id": horse_id, "work_date": iso, "type": "Gallop", **info})
+        elif wtype in ("Trotting", "Swimming", "Equine Treadmill", "Aqua Walker", "Barrier Trial"):
+            # 非快跳只記輕量標記，用來偵測「停操／僅踱步游水」
+            out.append(
+                {
+                    "horse_id": horse_id,
+                    "work_date": iso,
+                    "type": wtype,
+                    "venue_track": vt,
+                    "is_conghua": "CONGHUA" in vt.upper(),
+                }
+            )
+    return out
+
+
+def parse_local_trackwork(html: str, race_date: str) -> dict[int, dict[str, Any]]:
+    """解析賽日實時 localtrackwork?racedate=YYYY/MM/DD&Racecourse=ST|HV&RaceNo=N。
+
+    回傳 {horse_no: {horse_id, gallops: [...], trotting_cnt, swimming_cnt, summary_text}}。
+    """
+    tables = parse_tables(html)
+    t = _find(tables, lambda tb: len(tb.texts()[0]) >= 6 and tb.texts()[0][0] == "Horse No." and "Gallop" in tb.texts()[0])
+    if not t:
+        return {}
+    col = _header_map(t.texts()[0])
+    rd_year = int(race_date[:4])
+    rd_month = int(race_date[5:7])
+    out: dict[int, dict[str, Any]] = {}
+
+    def _ddmm_to_iso(ddmm: str) -> str | None:
+        m = re.fullmatch(r"(\d{1,2})/(\d{1,2})", ddmm)
+        if not m:
+            return None
+        d, mo = int(m.group(1)), int(m.group(2))
+        yr = rd_year - 1 if (rd_month <= 2 and mo >= 11) else rd_year
+        return f"{yr:04d}-{mo:02d}-{d:02d}"
+
+    for row in t.rows[1:]:
+        r = [c.text for c in row]
+        hno = to_int(r[0]) if r else None
+        if hno is None:
+            continue
+        links = [l for c in row for l in c.links]
+        hid = horse_id_from_links(links)
+        gallop_txt = r[col["gallop"]] if "gallop" in col and col["gallop"] < len(r) else ""
+        trot_txt = r[col["trotting"]] if "trotting" in col and col["trotting"] < len(r) else ""
+        swim_txt = r[col["swimming"]] if "swimming" in col and col["swimming"] < len(r) else ""
+        trial_txt = r[col["barrier trial"]] if "barrier trial" in col and col["barrier trial"] < len(r) else ""
+
+        # 拆出每次快跳條目（以 DD/MM: 分隔）
+        gallops: list[dict[str, Any]] = []
+        parts = re.split(r"(?=\b\d{2}/\d{2}:)", gallop_txt)
+        for seg in parts:
+            m_seg = re.match(r"(\d{2}/\d{2}):\s*(.+)", seg.strip())
+            if not m_seg:
+                continue
+            iso = _ddmm_to_iso(m_seg.group(1))
+            if not iso or iso >= race_date:
+                continue
+            body = m_seg.group(2).strip()
+            m_vt = re.match(r"((?:SHA TIN|CONGHUA)\s+(?:AWT|TURF|TurG|RGal|RG|SmT|TroR|BaSt)?)\s*(.*)", body, re.I)
+            vt = m_vt.group(1).strip() if m_vt else ""
+            wrk = m_vt.group(2).strip() if m_vt else body
+            info = _parse_gallop_workout(wrk, vt)
+            gallops.append({"horse_id": hid, "work_date": iso, "type": "Gallop", **info})
+
+        trot_dates = [x for x in (_ddmm_to_iso(d) for d in re.findall(r"\b(\d{2}/\d{2}):", trot_txt)) if x and x < race_date]
+        swim_dates = [x for x in (_ddmm_to_iso(d) for d in re.findall(r"\b(\d{2}/\d{2}):", swim_txt)) if x and x < race_date]
+        out[hno] = {
+            "horse_no": hno,
+            "horse_id": hid,
+            "gallops": gallops,
+            "trotting_dates": trot_dates,
+            "swimming_dates": swim_dates,
+            "has_trial_text": bool(trial_txt.strip()),
+        }
+    return out

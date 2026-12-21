@@ -90,11 +90,37 @@ def cmd_trials(args) -> int:
     return 0
 
 
+def cmd_trackwork(args) -> int:
+    f, s = _fetcher(args), H.Store()
+    seasons = tuple(x.strip() for x in args.seasons.split(",") if x.strip())
+    r = H.backfill_trackwork(f, s, seasons=seasons, workers=args.workers, limit=args.limit)
+    print(json.dumps(r, ensure_ascii=False), f.stats)
+    return 0
+
+
 def cmd_backtest(args) -> int:
     from hkjc_racing.backtest import run_walkforward
 
     s = run_walkforward(l2=args.l2, block_size=args.block_size, save_model=not args.no_save, write_report=True)
-    print(json.dumps({k: s[k] for k in ("dataset", "metrics", "strategies", "favourite_trap_check", "production_model")}, indent=2, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                k: s[k]
+                for k in (
+                    "dataset",
+                    "metrics",
+                    "place_calibration",
+                    "blend_place_calibration",
+                    "strategies",
+                    "favourite_trap_stratified",
+                    "validation_gate_passed",
+                    "production_model",
+                )
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 
@@ -133,9 +159,14 @@ def main(argv=None) -> int:
     t.add_argument("--workers", type=int, default=2)
     t.add_argument("--limit", type=int, default=None)
     t.set_defaults(fn=cmd_trials)
+    tw = sub.add_parser("trackwork")
+    tw.add_argument("--seasons", default="2025-26,2026-27")
+    tw.add_argument("--workers", type=int, default=3)
+    tw.add_argument("--limit", type=int, default=None)
+    tw.set_defaults(fn=cmd_trackwork)
     bt = sub.add_parser("backtest")
-    bt.add_argument("--l2", type=float, default=30.0)
-    bt.add_argument("--block-size", type=int, default=45)
+    bt.add_argument("--l2", type=float, default=35.0)
+    bt.add_argument("--block-size", type=int, default=150)
     bt.add_argument("--no-save", action="store_true")
     bt.set_defaults(fn=cmd_backtest)
     au = sub.add_parser("autopilot")

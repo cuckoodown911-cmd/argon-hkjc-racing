@@ -303,3 +303,53 @@ def backfill_trials(
                 log(f"  試閘進度 {ok}/{len(todo)}｜失敗 {fail}｜網絡請求 {fetcher.stats['network']}")
     log(f"試閘日完成 {ok}／待採 {len(todo)}（清單共 {len(dates)}）｜失敗 {fail}")
     return {"ok": ok, "fail": fail, "listed": len(dates)}
+
+
+# --------------------------------------------------------------------------
+# 晨操紀錄（P1.5：預設先針對最近 1–2 季出賽馬採集作 A/B 科學驗證）
+# --------------------------------------------------------------------------
+def recent_horse_ids(store: Store, seasons: tuple[str, ...] = ("2025-26", "2026-27")) -> list[str]:
+    ids: set[str] = set()
+    for s in seasons:
+        for r in store.read(f"runners_{s}.jsonl.gz"):
+            if r.get("horse_id"):
+                ids.add(r["horse_id"])
+    return sorted(ids)
+
+
+def backfill_trackwork(
+    fetcher: Fetcher,
+    store: Store,
+    seasons: tuple[str, ...] = ("2025-26", "2026-27"),
+    workers: int = 3,
+    limit: int | None = None,
+    log=print,
+) -> dict[str, int]:
+    todo = [h for h in recent_horse_ids(store, seasons) if not store.is_done(f"tw:{h}")]
+    if limit:
+        todo = todo[:limit]
+    log(f"待採集晨操馬匹（季 {','.join(seasons)}）：{len(todo)}")
+    ok = fail = 0
+
+    def job(hid: str) -> list[dict[str, Any]]:
+        html = fetcher.get(f"{BASE}/trackworkresult?horseid={hid}")
+        return P.parse_trackwork_horse(html, hid)
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = {ex.submit(job, h): h for h in todo}
+        for fu in as_completed(futs):
+            h = futs[fu]
+            try:
+                rows = fu.result()
+            except BlockedError:
+                raise
+            except Exception as e:  # noqa: BLE001
+                fail += 1
+                log(f"✗ tw {h}: {type(e).__name__}: {e}")
+                continue
+            store.append("trackwork.jsonl.gz", rows)
+            store.mark_done(f"tw:{h}", {"rows": len(rows)})
+            ok += 1
+            if ok % 50 == 0:
+                log(f"  晨操進度 {ok}/{len(todo)}｜失敗 {fail}｜網絡請求 {fetcher.stats['network']}")
+    return {"ok": ok, "fail": fail, "todo": len(todo)}

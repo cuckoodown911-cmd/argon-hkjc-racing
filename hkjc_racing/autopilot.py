@@ -26,6 +26,7 @@ from typing import Any
 from hkjc_racing import DATA_DIR, ROOT_DIR
 from hkjc_racing import history as H
 from hkjc_racing import live
+from hkjc_racing import parsers as P
 from hkjc_racing.backtest import MODEL_PATH, build_chronological_features, load_history_dataset, run_walkforward
 from hkjc_racing.charts import LEDGER_PATH, STAGE_LEDGER_PATH, regenerate_charts_and_results
 from hkjc_racing.features import HistoryIndex
@@ -34,6 +35,9 @@ from hkjc_racing.model import PlackettLuceModel
 from hkjc_racing.notify import notify_all
 from hkjc_racing.raw_packet import RAW_PACKET_PATH, write_daily_raw_packet
 from hkjc_racing.strategy import StrategyConfig, check_red_lines, evaluate_race_picks
+from hkjc_racing.trackwork import extract_trackwork_features, records_from_local_trackwork_entry
+
+SIM_TAG = "[🧪 模擬進化驗證中・勿落真錢]"
 
 HKT = timezone(timedelta(hours=8))
 STATE_PATH = DATA_DIR / "autopilot_state.json"
@@ -387,11 +391,12 @@ def render_autopilot_latest_md(
     rd = meeting_meta["race_date"]
     venue = meeting_meta["venue"]
     venue_zh = "沙田 (ST)" if venue == "ST" else ("快活谷 (HV)" if venue == "HV" else venue)
+    prefix = "" if model.validation_gate_passed else f"{SIM_TAG} "
     lines = [
-        f"# Argon HKJC Racing — 賽日純實力分析與四時段監控看板",
+        f"# {prefix}Argon HKJC Racing — 賽日純實力分析與四時段監控看板",
         "",
-        f"> 賽日：**{rd} {venue_zh}**｜更新：{now_hkt}｜模型：Plackett-Luce 純實力（零賠率輸入，`train={model.train_races}` 場，`τ={model.temperature}`，`γ={model.place_gamma}`）",
-        "> 紀律聲明：本看板所有數據誠實公開，絕不保證盈利；實戰以可防守機率＋正期望值為先，寧缺勿濫。賽前原始雙盲資料請見 [daily_raw_packet.md](daily_raw_packet.md)，歷史核銷戰績見 [results.md](results.md)。",
+        f"> 賽日：**{rd} {venue_zh}**｜更新：{now_hkt}｜模型：v2.0 Plackett-Luce（零賠率 `train={model.train_races}` 場）＋ Benter 融合（`α={model.benter_alpha}`，`β={model.benter_beta}`）",
+        "> 紀律聲明：本看板所有數據誠實公開，絕不保證盈利；`FINAL_GUARD` 永久禁止臨場換馬，只作 `GO / CANCEL` 紅線安檢。賽前原始雙盲資料見 [daily_raw_packet.md](daily_raw_packet.md)，歷史核銷戰績見 [results.md](results.md)。",
         "",
     ]
 
@@ -482,6 +487,42 @@ def render_autopilot_latest_md(
     return "\n".join(lines)
 
 
+def resolve_final_guard(
+    stages: dict[str, Any],
+    pred: dict[str, Any],
+    meeting_changes: list[dict[str, Any]],
+    live_odds: dict[str, Any],
+    cfg: StrategyConfig = StrategyConfig(),
+) -> tuple[str, dict[str, Any] | None, list[str]]:
+    """P0 鐵律：FINAL_GUARD 永久禁止臨場換馬，只對前期已鎖定心水執行 GO / CANCEL 紅線安檢。"""
+    prev_lock = None
+    for prev_s in ("PRE_RACE", "MORNING", "DECLARATION"):
+        if prev_s in stages and stages[prev_s].get("primary_pick"):
+            prev_lock = stages[prev_s]
+            break
+    if prev_lock is None:
+        return ("PASS", None, [])
+
+    locked_pick = dict(prev_lock["primary_pick"])
+    cancel_reasons = check_red_lines(prev_lock, pred, meeting_changes, live_odds, cfg)
+    if cancel_reasons:
+        return ("CANCEL", locked_pick, cancel_reasons)
+
+    # 保留原鎖定馬匹與玩法，僅更新臨場參考水位
+    bt = locked_pick["bet_type"]
+    pno = locked_pick["horse_no"]
+    cur_o = None
+    if bt == "WIN" and isinstance(pno, int):
+        cur_o = (live_odds.get("WIN") or {}).get(pno)
+    elif bt == "PLACE" and isinstance(pno, int):
+        cur_o = (live_odds.get("PLA") or {}).get(pno)
+    elif bt == "QPL":
+        cur_o = (live_odds.get("QPL") or {}).get(locked_pick["selection"])
+    if cur_o:
+        locked_pick["market_odds"] = round(float(cur_o), 2)
+    return ("GO", locked_pick, [])
+
+
 def run_autopilot(
     mode: str = "auto",
     dry_run: bool = False,
@@ -560,12 +601,20 @@ def run_autopilot(
             if pt and pt > last_post:
                 last_post = pt
 
-            # 抓即時彩池賠率（只作後置 EV、排雷與原始包用，絕不入特徵！）
+            # 抓即時彩池賠率（只作後置 Benter 融合、EV、排雷與原始包用，絕不入純實力特徵！）
             try:
                 pool_resp = live.fetch_pool_odds(fetcher, rd, venue, rno)
                 live_odds = _parse_pool_odds(pool_resp)
             except Exception:  # noqa: BLE001
                 live_odds = {"WIN": {}, "PLA": {}, "QPL": {}}
+
+            # P1.5：抓該場賽日實時晨操（localtrackwork），供雙盲原始包＋停操紅旗參考
+            tw_by_no: dict[int, dict[str, Any]] = {}
+            try:
+                tw_url = f"{H.BASE}/localtrackwork?racedate={rd.replace('-', '/')}&Racecourse={venue}&RaceNo={rno}"
+                tw_by_no = P.parse_local_trackwork(fetcher.get(tw_url, use_cache=False), rd)
+            except Exception:  # noqa: BLE001
+                tw_by_no = {}
 
             # 首次見到該場有獨贏賠率即記錄開盤水位（永不覆蓋）
             if live_odds["WIN"] and str(rno) not in mstate.setdefault("opening_odds", {}):
@@ -575,19 +624,40 @@ def run_autopilot(
             feat = idx.build_race_features(race_meta, runners)
             pred = model.predict_race(feat)
 
-            # 2) 後置市場對照＋選馬＋排雷
+            # 掛載客觀晨操停操旗標與 14 日摘要（僅供排雷／紅線／原始包用，唔改純實力機率）
+            tw_notes_by_no: dict[int, str | None] = {}
+            for pr in pred["runners"]:
+                hno = int(pr["horse_no"])
+                entry = tw_by_no.get(hno)
+                if entry:
+                    tw_recs = records_from_local_trackwork_entry(entry)
+                    tw_f, tw_note = extract_trackwork_features(tw_recs, rd, pr.get("jockey"))
+                    pr["tw_stop_work_flag"] = tw_f["tw_stop_work_flag"]
+                    tw_notes_by_no[hno] = tw_note
+                else:
+                    pr["tw_stop_work_flag"] = 0.0
+                    tw_notes_by_no[hno] = None
+
+            # 2) 第二階段後置 Benter 融合＋EV 上限帽選馬＋純結構排雷
+            blend_params = {
+                "alpha": model.benter_alpha,
+                "beta": model.benter_beta,
+                "blend_place_gammas": model.blend_place_gammas,
+                "blend_place_cal": model.blend_place_cal,
+            }
             ev = evaluate_race_picks(
                 pred,
                 win_odds_by_no=live_odds["WIN"],
                 place_odds_by_no=live_odds["PLA"],
                 qpl_odds_by_pair=live_odds["QPL"],
                 cfg=cfg,
+                blend_params=blend_params,
             )
             ev["post_time"] = race_meta["post_time"]
             ev["post_time_hkt"] = race_meta["post_time_hkt"]
             evaluations.append(ev)
 
-            # 3) 建構雙盲原始資料包條目（零模型機率／零結論）
+            # 3) 建構雙盲原始資料包條目（零模型機率／零結論，新增晨操近 14 日客觀摘要）
             raw_runners: list[dict[str, Any]] = []
             feat_by_no = {int(fr["horse_no"]): fr for fr in feat["runners"]}
             for rn in runners:
@@ -604,12 +674,13 @@ def run_autopilot(
                         "last400_z": (sum(l4_vals) / len(l4_vals)) if l4_vals else None,
                         "layoff_days": fr.get("layoff_days"),
                         "vet_notes": fr.get("vet_notes") or [],
+                        "trackwork_note": tw_notes_by_no.get(int(rn["horse_no"])),
                         "recent_trial_note": "有近期試閘" if (fr.get("features") or {}).get("recent_trial_score", 0.0) != 0.0 else None,
                     }
                 )
             races_raw_packet.append({**race_meta, "runners": raw_runners, "live_odds": live_odds})
 
-            # 4) 四時間段永久鎖定邏輯
+            # 4) 四時間段永久鎖定邏輯（P0 鐵律：FINAL_GUARD 永久禁止臨場換馬！）
             stage = None
             if race_meta["post_time"]:
                 try:
@@ -626,34 +697,27 @@ def run_autopilot(
                 stages = rstate["stages"]
                 if stage not in stages:
                     decision = "GO" if ev["primary_pick"] else "PASS"
+                    locked_pick = ev["primary_pick"]
                     cancel_reasons: list[str] = []
                     if stage == "FINAL_GUARD":
-                        # 搵最近一個前期鎖定核對臨場硬紅線
-                        prev_lock = None
-                        for prev_s in ("PRE_RACE", "MORNING", "DECLARATION"):
-                            if prev_s in stages and stages[prev_s].get("primary_pick"):
-                                prev_lock = stages[prev_s]
-                                break
-                        check_target = prev_lock or {
-                            "going": ev["going"],
-                            "pace_map": ev["pace_map"],
-                            "primary_pick": ev["primary_pick"],
-                        }
-                        if check_target.get("primary_pick"):
-                            cancel_reasons = check_red_lines(check_target, pred, meeting_changes, live_odds, cfg)
-                            if cancel_reasons:
-                                decision = "CANCEL"
-                                cancel_alerts.append(f"R{rno} CANCEL：{'；'.join(cancel_reasons)}")
-                            elif ev["primary_pick"]:
-                                pk = ev["primary_pick"]
-                                go_alerts.append(f"R{rno} GO {pk['bet_type']} #{pk['selection']} {pk['horse_name']} @ {pk['market_odds']:.2f}")
+                        decision, locked_pick, cancel_reasons = resolve_final_guard(
+                            stages, pred, meeting_changes, live_odds, cfg
+                        )
+                        if decision == "CANCEL" and locked_pick:
+                            cancel_alerts.append(
+                                f"R{rno} CANCEL {locked_pick['bet_type']} #{locked_pick['selection']} {locked_pick['horse_name']}：{'；'.join(cancel_reasons)}"
+                            )
+                        elif decision == "GO" and locked_pick:
+                            go_alerts.append(
+                                f"R{rno} GO {locked_pick['bet_type']} #{locked_pick['selection']} {locked_pick['horse_name']} @ {locked_pick['market_odds']:.2f}"
+                            )
                     stages[stage] = {
                         "locked_hkt": now.strftime("%Y-%m-%d %H:%M HKT"),
                         "going": ev["going"],
                         "pace_map": ev["pace_map"],
                         "decision": decision,
                         "cancel_reasons": cancel_reasons,
-                        "primary_pick": ev["primary_pick"],
+                        "primary_pick": locked_pick,
                         "favourite_traps": ev["favourite_traps"],
                     }
                     new_locks.append(f"R{rno}[{stage}]={decision}")
@@ -684,6 +748,14 @@ def run_autopilot(
 
     chart_info = regenerate_charts_and_results()
 
+    # 讀取本金保護閘口狀態
+    gate_passed = False
+    if MODEL_PATH.exists():
+        try:
+            gate_passed = bool(json.loads(MODEL_PATH.read_text(encoding="utf-8")).get("validation_gate_passed", False))
+        except Exception:
+            gate_passed = False
+
     # 推送通知（只在有新鎖定／CANCEL／GO／完場核銷或強制通知時觸發）
     notify_res = None
     if force_notify or new_locks or cancel_alerts or go_alerts or settled:
@@ -696,6 +768,7 @@ def run_autopilot(
             go_alerts=go_alerts,
             cancel_alerts=cancel_alerts,
             settled=settled,
+            validation_gate_passed=gate_passed,
         )
         notify_res = notify_all(subj, tg_html, dry_run=dry_run)
 
@@ -706,6 +779,7 @@ def run_autopilot(
         "go_alerts": go_alerts,
         "cancel_alerts": cancel_alerts,
         "settled": settled,
+        "validation_gate_passed": gate_passed,
         "charts": chart_info,
         "notify": notify_res,
         "dry_run": dry_run,
@@ -721,19 +795,21 @@ def build_notification_message(
     go_alerts: list[str],
     cancel_alerts: list[str],
     settled: list[dict[str, Any]],
+    validation_gate_passed: bool = False,
 ) -> tuple[str, str]:
-    """組裝完整 Telegram HTML ＋ Muse AI 賽日分析快報（零吹噓、資訊齊全）。"""
+    """組裝完整 Telegram HTML ＋ Muse AI 賽日分析快報（未通過驗證閘口自動掛上本金保護標籤）。"""
     esc = html.escape
     repo_base = "https://github.com/cuckoodown911-cmd/argon-hkjc-racing/blob/main"
+    sim_prefix = "" if validation_gate_passed else f"{SIM_TAG} "
     if active_meeting:
         rd = str(active_meeting["date"])[:10]
         v = str(active_meeting["venueCode"]).upper()
         v_zh = "沙田 ST" if v == "ST" else ("快活谷 HV" if v == "HV" else v)
-        subj = f"[Argon HKJC] {rd} {v_zh} 純實力分析與巡邏快報"
-        header = f"<b>Argon HKJC 賽日分析快報</b>｜{esc(rd)} {esc(v_zh)}（共 {len(evaluations)} 場）\n<i>更新：{now.strftime('%Y-%m-%d %H:%M HKT')}</i>"
+        subj = f"{sim_prefix}[Argon HKJC] {rd} {v_zh} 純實力分析與巡邏快報"
+        header = f"<b>{esc(sim_prefix)}Argon HKJC 賽日分析快報</b>｜{esc(rd)} {esc(v_zh)}（共 {len(evaluations)} 場）\n<i>更新：{now.strftime('%Y-%m-%d %H:%M HKT')}</i>"
     else:
-        subj = f"[Argon HKJC] {now.strftime('%Y-%m-%d')} 巡邏更新"
-        header = f"<b>Argon HKJC 自動巡邏報告</b>（{now.strftime('%Y-%m-%d %H:%M HKT')}）"
+        subj = f"{sim_prefix}[Argon HKJC] {now.strftime('%Y-%m-%d')} 巡邏更新"
+        header = f"<b>{esc(sim_prefix)}Argon HKJC 自動巡邏報告</b>（{now.strftime('%Y-%m-%d %H:%M HKT')}）"
 
     lines: list[str] = [header]
 

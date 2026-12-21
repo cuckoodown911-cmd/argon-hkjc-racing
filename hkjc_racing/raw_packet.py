@@ -64,7 +64,7 @@ def render_daily_raw_packet(
         lines += [
             f"## R{rno} {name}｜{cls}｜{dist}m｜{track} ({course})｜掛牌：{going}｜開跑：{post}（{n_st} 匹／位置{place_note}）",
             "",
-            "| 馬號 | 馬名 | 檔 | 負磅(讓) | 評分 | 騎師 | 練馬師 | 配備 | 近6仗 | 在港往績(冠-位/仗) | 末段400m均速(σ) | 距上仗(日) | 早盤W → 即時W | 即時P | 獸醫/試閘客觀紀錄 |",
+            "| 馬號 | 馬名 | 檔 | 負磅(讓) | 評分 | 騎師 | 練馬師 | 配備 | 近6仗 | 在港往績(冠-位/仗) | 末段400m均速(σ) | 距上仗(日) | 早盤W → 即時W | 即時P | 晨操(14日) / 獸醫 / 試閘 |",
             "|---:|---|---:|---|---:|---|---|---|---|---|---:|---:|---|---:|---|",
         ]
         op_r = opening_map.get(rno, {})
@@ -101,6 +101,8 @@ def render_daily_raw_packet(
             p_str = f"{cp:.1f}" if cp else "-"
 
             notes: list[str] = []
+            if rn.get("trackwork_note"):
+                notes.append("晨操:" + rn["trackwork_note"])
             if rn.get("vet_notes"):
                 notes.append("獸醫:" + "; ".join(rn["vet_notes"][:1]))
             if rn.get("recent_trial_note"):

@@ -2,8 +2,7 @@ name: Historical Data Backfill (GitHub Actions 自動分批回填，零 AI Token
 
 on:
   schedule:
-    # 每 2 小時自動續跑一批歷史賽日／試閘／馬匹往績，直到 2018/19 至今全量齊備；
-    # 齊備之後每次只會自動補抓最新完場賽日（15-30 秒結束）。
+    # 每 2 小時純抓新賽果／試閘／馬匹往績與獸醫（不再同場跑重訓，避免 45 分鐘超時；每次 ~5-10 分鐘完成）
     - cron: "15 */2 * * *"
   workflow_dispatch:
     inputs:
@@ -18,7 +17,7 @@ on:
       horses_limit:
         description: "每次最多採集幾多匹馬往績＋獸醫"
         required: false
-        default: "150"
+        default: "200"
       start_date:
         description: "歷史回填起始日期 (YYYY-MM-DD)"
         required: false
@@ -34,7 +33,7 @@ concurrency:
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -46,27 +45,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run resumable historical backfill chunk
+      - name: Run resumable historical backfill chunk (data only)
         run: |
           M_LIM="${{ github.event.inputs.meetings_limit || '25' }}"
           T_LIM="${{ github.event.inputs.trials_limit || '40' }}"
-          H_LIM="${{ github.event.inputs.horses_limit || '150' }}"
+          H_LIM="${{ github.event.inputs.horses_limit || '200' }}"
           START="${{ github.event.inputs.start_date || '2018-09-01' }}"
           python3 -u -m hkjc_racing.cli --interval 0.5 backfill --start "$START" --workers 4 --limit "$M_LIM"
           python3 -u -m hkjc_racing.cli --interval 0.5 trials --workers 4 --limit "$T_LIM"
           python3 -u -m hkjc_racing.cli --interval 0.5 horses --workers 4 --limit "$H_LIM"
 
-      - name: Refresh Walk-Forward blind test & model artifact
-        run: |
-          python3 -u -m hkjc_racing.cli backtest || true
-
       - name: Commit & push collected shards
         run: |
           git config user.name "Argon HKJC Backfill Bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/history/ data/model_latest.json reports/walkforward_report.md || true
+          git add data/history/ || true
           if ! git diff --cached --quiet; then
-            git commit -m "data(history): automated resumable HKJC backfill chunk & model refresh"
+            git commit -m "data(history): automated resumable HKJC backfill chunk"
             git pull --rebase origin main || true
             git push
           fi

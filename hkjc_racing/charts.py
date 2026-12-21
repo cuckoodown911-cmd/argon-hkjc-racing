@@ -452,16 +452,27 @@ def _load_active_locks(state_path: Path = DATA_DIR / "autopilot_state.json") -> 
     return out
 
 
+def _validation_gate_passed(model_path: Path = DATA_DIR / "model_latest.json") -> bool:
+    if not model_path.exists():
+        return False
+    try:
+        return bool(json.loads(model_path.read_text(encoding="utf-8")).get("validation_gate_passed", False))
+    except Exception:
+        return False
+
+
 def render_results_md(
     ledger_rows: list[dict[str, Any]],
     stage_rows: list[dict[str, Any]],
     active_locks: list[dict[str, Any]] | None = None,
+    validation_gate_passed: bool = False,
 ) -> str:
     now_hkt = datetime.now(HKT).strftime("%Y-%m-%d %H:%M HKT")
     ca = compute_cancel_avoidance(stage_rows)
     active = active_locks or []
+    prefix = "" if validation_gate_passed else "[🧪 模擬進化驗證中・勿落真錢] "
     lines = [
-        "# Argon HKJC Racing — 實戰戰績與四時段核銷看板",
+        f"# {prefix}Argon HKJC Racing — 實戰戰績與四時段核銷看板",
         "",
         f"> 更新時間：{now_hkt}｜所有實戰與前期鎖定注項均以**香港賽馬會官方最終派彩**自動核銷（含 17.5% 抽水），絕不刪除或隱瞞輸單。",
         "> 快速導覽：[今期完整純實力預測與熱門排雷 (`autopilot_latest.md`)](autopilot_latest.md) ｜ [100% 雙盲原始資料包 (`daily_raw_packet.md`)](daily_raw_packet.md)",
@@ -540,7 +551,8 @@ def regenerate_charts_and_results(
     results_svg_path.parent.mkdir(parents=True, exist_ok=True)
     results_svg_path.write_text(render_results_svg(ledger_rows, stage_rows), encoding="utf-8")
     stage_svg_path.write_text(render_stage_svg(stage_rows), encoding="utf-8")
-    results_md_path.write_text(render_results_md(ledger_rows, stage_rows, active_locks), encoding="utf-8")
+    gate = _validation_gate_passed()
+    results_md_path.write_text(render_results_md(ledger_rows, stage_rows, active_locks, gate), encoding="utf-8")
     return {
         "ledger_count": len(ledger_rows),
         "stage_count": len(stage_rows),

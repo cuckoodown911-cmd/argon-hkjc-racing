@@ -1,0 +1,56 @@
+name: Weekly Walk-Forward Backtest & Model Refresh
+
+on:
+  schedule:
+    # 每週一 03:00 HKT (週日 19:00 UTC) 自動重跑完整 Walk-Forward 盲測並刷新模型權重與 Benter 融合參數
+    - cron: "0 19 * * 0"
+  workflow_dispatch:
+    inputs:
+      block_size:
+        description: "Walk-Forward 滾動區塊場數（預設 200，約 5-7 分鐘完成）"
+        required: false
+        default: "200"
+      l2:
+        description: "L2 正則化係數"
+        required: false
+        default: "35.0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hkjc-weekly-backtest
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Walk-Forward Out-of-Sample Backtest & Retrain
+        run: |
+          BS="${{ github.event.inputs.block_size || '150' }}"
+          L2="${{ github.event.inputs.l2 || '35.0' }}"
+          python3 -u -m hkjc_racing.cli backtest --block-size "$BS" --l2 "$L2"
+          python3 -u -m hkjc_racing.cli charts
+
+      - name: Commit refreshed model & Walk-Forward report
+        run: |
+          git config user.name "Argon HKJC Model Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/model_latest.json reports/walkforward_report.md docs/results.md docs/results_chart.svg docs/stage_chart.svg || true
+          if ! git diff --cached --quiet; then
+            git commit -m "model(backtest): weekly Walk-Forward retrain & Benter calibration refresh"
+            git pull --rebase origin main || true
+            git push
+          fi
