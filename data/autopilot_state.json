@@ -2444,6 +2444,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-23 01:18 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.138,
+                "leaders": 0,
+                "on_pace": 3,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -2463,6 +2478,37 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-23 01:18 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.183,
+                "leaders": 0,
+                "on_pace": 4,
+                "closers": 2
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": [
+                {
+                  "horse_no": 1,
+                  "horse_name": "北斗福星",
+                  "horse_name_en": "HYMNBOOK",
+                  "market_rank": 1,
+                  "odds_tier": "2.8-4.5",
+                  "market_win_odds": 4.2,
+                  "market_implied_prob": 0.1943,
+                  "model_win_prob": 0.1042,
+                  "model_place_prob": 0.34287,
+                  "flags": [
+                    "近期獸醫紀錄紅旗",
+                    "步速形勢不利（CLOSER 遇 SLOW（無正宗領放））"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -2876,6 +2922,6 @@
       "last_post_time": "2026-12-23T22:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-22 22:56 HKT",
-  "last_scan_utc": "2026-12-22T14:56:08.637385+00:00"
+  "updated_hkt": "2026-12-23 01:19 HKT",
+  "last_scan_utc": "2026-12-22T17:19:25.700102+00:00"
 }
