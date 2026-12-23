@@ -2714,6 +2714,37 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-23 19:29 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.133,
+                "leaders": 1,
+                "on_pace": 0,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": [
+                {
+                  "horse_no": 6,
+                  "horse_name": "醒先生",
+                  "horse_name_en": "MR INVINCIBLE",
+                  "market_rank": 2,
+                  "odds_tier": "2.8-4.5",
+                  "market_win_odds": 4.3,
+                  "market_implied_prob": 0.1902,
+                  "model_win_prob": 0.08069,
+                  "model_place_prob": 0.33054,
+                  "flags": [
+                    "非直路外檔不利（8 檔，歷史偏差 -5.7%）",
+                    "近期獸醫紀錄紅旗"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -2751,6 +2782,21 @@
             },
             "PRE_RACE": {
               "locked_hkt": "2026-12-23 16:26 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.271,
+                "leaders": 1,
+                "on_pace": 3,
+                "closers": 5
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-23 19:29 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "SOFT_LEAD（單頭慢放）",
@@ -3269,6 +3315,6 @@
       "last_post_time": "2026-12-23T22:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-23 18:53 HKT",
-  "last_scan_utc": "2026-12-23T10:53:12.163689+00:00"
+  "updated_hkt": "2026-12-23 19:30 HKT",
+  "last_scan_utc": "2026-12-23T11:30:37.618626+00:00"
 }
