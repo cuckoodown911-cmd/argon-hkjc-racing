@@ -2922,6 +2922,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-23 21:15 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "FAST（多馬搶放偏快）",
+                "pressure": 0.45,
+                "leaders": 2,
+                "on_pace": 4,
+                "closers": 2
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -2995,6 +3010,36 @@
                 "pure_model_prob": 0.48919,
                 "fair_odds": 1.8,
                 "market_odds": 1.9,
+                "ev": 0.0551,
+                "reasons": [
+                  "1 檔具歷史偏差優勢"
+                ]
+              },
+              "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-23 21:15 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.183,
+                "leaders": 0,
+                "on_pace": 4,
+                "closers": 1
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "2",
+                "horse_no": 2,
+                "horse_name": "粵港資駒",
+                "jockey": "L Ferraris",
+                "jockey_skill": -0.0247,
+                "model_prob": 0.55532,
+                "pure_model_prob": 0.48919,
+                "fair_odds": 1.8,
+                "market_odds": 1.8,
                 "ev": 0.0551,
                 "reasons": [
                   "1 檔具歷史偏差優勢"
@@ -3330,6 +3375,6 @@
       "last_post_time": "2026-12-23T22:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-23 20:13 HKT",
-  "last_scan_utc": "2026-12-23T12:13:53.511742+00:00"
+  "updated_hkt": "2026-12-23 21:16 HKT",
+  "last_scan_utc": "2026-12-23T13:16:13.958686+00:00"
 }
