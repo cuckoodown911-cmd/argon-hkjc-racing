@@ -1,6 +1,6 @@
 # [🧪 模擬進化驗證中・勿落真錢] Argon HKJC Racing — 賽日純實力分析與四時段監控看板
 
-> 賽日：**2026-12-26 沙田 (ST)**｜更新：2026-12-25 03:34 HKT｜模型：v2.0 Plackett-Luce（零賠率 `train=5879` 場）＋ Benter 融合（`α=0.0`，`β=1.1048`）
+> 賽日：**2026-12-26 沙田 (ST)**｜更新：2026-12-25 06:27 HKT｜模型：v2.0 Plackett-Luce（零賠率 `train=5879` 場）＋ Benter 融合（`α=0.0`，`β=1.1048`）
 > 紀律聲明：本看板所有數據誠實公開，絕不保證盈利；`FINAL_GUARD` 永久禁止臨場換馬，只作 `GO / CANCEL` 紅線安檢。賽前原始雙盲資料見 [daily_raw_packet.md](daily_raw_packet.md)，歷史核銷戰績見 [results.md](results.md)。
 
 ## 1. 今期賽事進度與四階段鎖定總覽
