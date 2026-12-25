@@ -3479,6 +3479,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-25 20:01 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.269,
+                "leaders": 1,
+                "on_pace": 1,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -3486,6 +3501,21 @@
           "stages": {
             "DECLARATION": {
               "locked_hkt": "2026-12-24 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.157,
+                "leaders": 0,
+                "on_pace": 4,
+                "closers": 6
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-25 20:01 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "SLOW（無正宗領放）",
@@ -4001,6 +4031,6 @@
       "last_post_time": "2026-12-26T17:45:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-25 19:26 HKT",
-  "last_scan_utc": "2026-12-25T11:26:20.789790+00:00"
+  "updated_hkt": "2026-12-25 20:02 HKT",
+  "last_scan_utc": "2026-12-25T12:02:26.444817+00:00"
 }
