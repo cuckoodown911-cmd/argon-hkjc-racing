@@ -3393,7 +3393,7 @@
     "2026-12-26_ST": {
       "race_date": "2026-12-26",
       "venue": "ST",
-      "settled": false,
+      "settled": true,
       "races": {
         "1": {
           "stages": {
@@ -4463,9 +4463,10 @@
         }
       },
       "first_post_time": "2026-12-26T12:30:00+08:00",
-      "last_post_time": "2026-12-26T17:45:00+08:00"
+      "last_post_time": "2026-12-26T17:45:00+08:00",
+      "settled_hkt": "2026-12-26 19:12 HKT"
     }
   },
-  "updated_hkt": "2026-12-26 18:39 HKT",
-  "last_scan_utc": "2026-12-26T10:39:29.345625+00:00"
+  "updated_hkt": "2026-12-26 19:13 HKT",
+  "last_scan_utc": "2026-12-26T11:13:19.712632+00:00"
 }
