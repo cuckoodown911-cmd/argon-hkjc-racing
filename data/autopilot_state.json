@@ -3505,6 +3505,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-26 12:22 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.311,
+                "leaders": 1,
+                "on_pace": 5,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -3542,6 +3557,21 @@
             },
             "PRE_RACE": {
               "locked_hkt": "2026-12-26 09:45 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.269,
+                "leaders": 1,
+                "on_pace": 1,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-26 12:22 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "SOFT_LEAD（單頭慢放）",
@@ -3821,6 +3851,21 @@
             },
             "MORNING": {
               "locked_hkt": "2026-12-25 23:13 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.271,
+                "leaders": 1,
+                "on_pace": 4,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-26 12:22 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "SOFT_LEAD（單頭慢放）",
@@ -4271,6 +4316,6 @@
       "last_post_time": "2026-12-26T17:45:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-26 11:35 HKT",
-  "last_scan_utc": "2026-12-26T03:35:33.493874+00:00"
+  "updated_hkt": "2026-12-26 12:23 HKT",
+  "last_scan_utc": "2026-12-26T04:23:06.559672+00:00"
 }
