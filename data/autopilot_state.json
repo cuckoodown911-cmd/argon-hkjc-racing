@@ -4487,6 +4487,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-27 09:44 HKT",
+              "going": "WET FAST",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.0,
+                "leaders": 0,
+                "on_pace": 0,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -4563,6 +4578,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-27 09:44 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.0,
+                "leaders": 0,
+                "on_pace": 0,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -4570,6 +4600,21 @@
           "stages": {
             "MORNING": {
               "locked_hkt": "2026-12-27 08:23 HKT",
+              "going": "WET FAST",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.0,
+                "leaders": 0,
+                "on_pace": 0,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-27 09:44 HKT",
               "going": "WET FAST",
               "pace_map": {
                 "label": "SLOW（無正宗領放）",
@@ -4916,6 +4961,6 @@
       "last_post_time": "2026-12-27T15:25:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-27 08:23 HKT",
-  "last_scan_utc": "2026-12-27T00:23:49.108619+00:00"
+  "updated_hkt": "2026-12-27 09:45 HKT",
+  "last_scan_utc": "2026-12-27T01:45:21.139207+00:00"
 }
