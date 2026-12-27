@@ -38,6 +38,7 @@ from hkjc_racing.strategy import StrategyConfig, check_red_lines, evaluate_race_
 from hkjc_racing.trackwork import extract_trackwork_features, records_from_local_trackwork_entry
 
 SIM_TAG = "[🧪 模擬進化驗證中・勿落真錢]"
+LOCAL_VENUES = ("ST", "HV")
 
 HKT = timezone(timedelta(hours=8))
 STATE_PATH = DATA_DIR / "autopilot_state.json"
@@ -46,6 +47,38 @@ LATEST_MD_PATH = ROOT_DIR / "docs" / "autopilot_latest.md"
 
 def _now_hkt() -> datetime:
     return datetime.now(HKT)
+
+
+def is_racing_day_for_notify(
+    now: datetime,
+    active_meeting: dict[str, Any] | None,
+    settled: list[dict[str, Any]] | None = None,
+) -> bool:
+    """只喺香港本地賽日（ST / HV 當日，或夜馬尾場後 00:00–02:59 HKT 即晚核銷）先推送 Telegram 與電郵。
+
+    非賽日（例如排位日、賽前一日晚間早盤、海外越洋轉播 S1/S2）仍會 24/7 自動巡邏、鎖定並更新 GitHub 看板，
+    但完全靜音，唔會打擾用戶。
+    """
+    today_hkt = now.strftime("%Y-%m-%d")
+    yesterday_hkt = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+
+    if active_meeting:
+        rd = str(active_meeting.get("date") or "")[:10]
+        venue = str(active_meeting.get("venueCode") or "").upper()
+        if venue in LOCAL_VENUES and rd == today_hkt:
+            return True
+
+    for item in settled or []:
+        mkey = str(item.get("meeting") or "")
+        parts = mkey.split("_")
+        if len(parts) >= 2 and parts[1].upper() in LOCAL_VENUES:
+            s_date = parts[0][:10]
+            if s_date == today_hkt:
+                return True
+            if now.hour < 3 and s_date == yesterday_hkt:
+                return True
+
+    return False
 
 
 def _load_state(path: Path = STATE_PATH) -> dict[str, Any]:
@@ -98,8 +131,11 @@ def adaptive_interval_minutes(now: datetime, state: dict[str, Any]) -> tuple[int
     """
     best_min = 120
     best_tag = "OFF_DAY_2H"
-    for mdata in (state.get("meetings") or {}).values():
+    for mkey, mdata in (state.get("meetings") or {}).items():
         if mdata.get("settled"):
+            continue
+        venue = str(mdata.get("venue") or (mkey.split("_")[1] if "_" in mkey else "")).upper()
+        if venue and venue not in LOCAL_VENUES:
             continue
         fp_s = mdata.get("first_post_time")
         lp_s = mdata.get("last_post_time")
@@ -245,8 +281,8 @@ def settle_completed_meetings(
         if mdata.get("settled"):
             continue
         rd = mdata.get("race_date")
-        venue = mdata.get("venue")
-        if not rd or not venue:
+        venue = str(mdata.get("venue") or "").upper()
+        if not rd or venue not in LOCAL_VENUES:
             continue
         # 判斷是否已過尾場開跑時間 ≥ 75 分鐘，或已過賽日
         last_post = mdata.get("last_post_time")
@@ -563,7 +599,8 @@ def run_autopilot(
     cancel_alerts: list[str] = []
     go_alerts: list[str] = []
 
-    active_meeting = blocks[0] if blocks else None
+    local_blocks = [b for b in (blocks or []) if str(b.get("venueCode") or "").upper() in LOCAL_VENUES]
+    active_meeting = local_blocks[0] if local_blocks else None
     evaluations: list[dict[str, Any]] = []
 
     if active_meeting and mode in ("auto", "scan", "precheck"):
@@ -756,9 +793,11 @@ def run_autopilot(
         except Exception:
             gate_passed = False
 
-    # 推送通知（只在有新鎖定／CANCEL／GO／完場核銷或強制通知時觸發）
+    # 推送通知：24/7 照常巡邏並更新 GitHub 看板，但 Telegram／電郵只在「香港本地賽日」發送（手動 force_notify 除外）
     notify_res = None
-    if force_notify or new_locks or cancel_alerts or go_alerts or settled:
+    has_events = bool(new_locks or cancel_alerts or go_alerts or settled)
+    racing_day_ok = is_racing_day_for_notify(now, active_meeting, settled)
+    if force_notify or (has_events and racing_day_ok):
         subj, tg_html = build_notification_message(
             now=now,
             active_meeting=active_meeting,
@@ -771,6 +810,8 @@ def run_autopilot(
             validation_gate_passed=gate_passed,
         )
         notify_res = notify_all(subj, tg_html, dry_run=dry_run)
+    elif has_events and not racing_day_ok:
+        notify_res = {"suppressed": "non_racing_day"}
 
     return {
         "meeting": f"{active_meeting['date']} {active_meeting['venueCode']}" if active_meeting else None,
@@ -779,6 +820,7 @@ def run_autopilot(
         "go_alerts": go_alerts,
         "cancel_alerts": cancel_alerts,
         "settled": settled,
+        "racing_day_notify": racing_day_ok,
         "validation_gate_passed": gate_passed,
         "charts": chart_info,
         "notify": notify_res,

@@ -172,6 +172,33 @@ class AutopilotAndChartTests(unittest.TestCase):
         md_pass = render_autopilot_latest_md({"race_date": "2026-12-23", "venue": "HV"}, [], {"races": {}}, m_pass, [])
         self.assertNotIn(SIM_TAG, md_pass)
 
+    def test_notifications_only_sent_on_hk_racing_day(self):
+        from hkjc_racing.autopilot import is_racing_day_for_notify
+
+        # 排位日（早 2 日）及賽前一日晚間早盤 → 必須靜音
+        self.assertFalse(is_racing_day_for_notify(datetime(2026, 12, 24, 10, 38, tzinfo=HKT), {"date": "2026-12-26", "venueCode": "ST"}, []))
+        self.assertFalse(is_racing_day_for_notify(datetime(2026, 12, 25, 19, 0, tzinfo=HKT), {"date": "2026-12-26", "venueCode": "ST"}, []))
+        # 海外越洋轉播日 S1 → 唔算香港賽日，必須靜音
+        self.assertFalse(is_racing_day_for_notify(datetime(2026, 12, 27, 9, 44, tzinfo=HKT), {"date": "2026-12-27", "venueCode": "S1"}, []))
+        # 香港本地賽日 ST / HV 當日 → 准許發送
+        self.assertTrue(is_racing_day_for_notify(datetime(2026, 12, 26, 8, 30, tzinfo=HKT), {"date": "2026-12-26", "venueCode": "ST"}, []))
+        self.assertTrue(is_racing_day_for_notify(datetime(2026, 12, 23, 21, 15, tzinfo=HKT), {"date": "2026-12-23", "venueCode": "HV"}, []))
+        # 夜馬尾場後即晚核銷（00:39 HKT）→ 准許發送；翌日白天遲來核銷 → 靜音
+        self.assertTrue(is_racing_day_for_notify(datetime(2026, 12, 24, 0, 39, tzinfo=HKT), None, [{"meeting": "2026-12-23_HV"}]))
+        self.assertFalse(is_racing_day_for_notify(datetime(2026, 12, 24, 10, 0, tzinfo=HKT), None, [{"meeting": "2026-12-23_HV"}]))
+        # adaptive_interval_minutes 忽略海外轉播 S1
+        st_s1 = {
+            "meetings": {
+                "2026-12-27_S1": {
+                    "venue": "S1",
+                    "settled": False,
+                    "first_post_time": "2026-12-27T10:00:00+08:00",
+                    "last_post_time": "2026-12-27T14:40:00+08:00",
+                }
+            }
+        }
+        self.assertEqual(adaptive_interval_minutes(datetime(2026, 12, 27, 9, 50, tzinfo=HKT), st_s1)[1], "OFF_DAY_2H")
+
 
 if __name__ == "__main__":
     unittest.main()
