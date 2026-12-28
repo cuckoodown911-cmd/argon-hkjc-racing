@@ -4824,6 +4824,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-29 05:27 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.358,
+                "leaders": 2,
+                "on_pace": 2,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         }
@@ -5104,6 +5119,6 @@
       "last_post_time": "2026-12-29T22:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-29 04:26 HKT",
-  "last_scan_utc": "2026-12-28T20:26:31.565540+00:00"
+  "updated_hkt": "2026-12-29 05:28 HKT",
+  "last_scan_utc": "2026-12-28T21:28:04.945026+00:00"
 }
