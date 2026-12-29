@@ -199,6 +199,94 @@ class AutopilotAndChartTests(unittest.TestCase):
         }
         self.assertEqual(adaptive_interval_minutes(datetime(2026, 12, 27, 9, 50, tzinfo=HKT), st_s1)[1], "OFF_DAY_2H")
 
+    def test_final_guard_cancels_on_shrink_negative_ev_and_telegram_matches_locked_pick(self):
+        from hkjc_racing.autopilot import build_notification_message, resolve_final_guard
+
+        prev_stages = {
+            "PRE_RACE": {
+                "going": "GOOD",
+                "pace_map": {"leaders": 1},
+                "primary_pick": {
+                    "bet_type": "PLACE",
+                    "selection": "3",
+                    "horse_no": 3,
+                    "horse_name": "風將",
+                    "jockey": "D B McMonagle",
+                    "jockey_skill": 0.013,
+                    "model_prob": 0.54,
+                    "fair_odds": 1.85,
+                    "market_odds": 2.2,
+                    "ev": 0.188,
+                },
+            }
+        }
+        pred_ok = {
+            "race_no": 7,
+            "going": "GOOD",
+            "pace_map": {"leaders": 1},
+            "runners": [
+                {"horse_no": 3, "jockey": "D B McMonagle", "jockey_skill": 0.013, "features": {"vet_flag_recent": 0.0}, "vet_30d": 0.0, "tw_stop_work_flag": 0.0}
+            ],
+        }
+        # 1) 縮水至 1.50（公平 1.85，EV = -19% < -5%）→ 必須 CANCEL
+        dec, pk, reasons = resolve_final_guard(prev_stages, pred_ok, [], {"PLA": {3: 1.5}})
+        self.assertEqual(dec, "CANCEL")
+        self.assertEqual(pk["selection"], "3")
+        self.assertTrue(any("縮水跌穿公平底線" in r for r in reasons))
+
+        # 2) 輕微回落至 1.90（EV = +2.6% >= -5%）→ GO 並同步更新 EV（唔再留舊 EV +18.8%）
+        dec_ok, pk_ok, _ = resolve_final_guard(prev_stages, pred_ok, [], {"PLA": {3: 1.9}})
+        self.assertEqual(dec_ok, "GO")
+        self.assertAlmostEqual(pk_ok["ev"], 0.026, places=3)
+
+        # 3) Telegram 單一真相測試：R7 FINAL_GUARD 鎖定 PLACE #3，即使重算 ev 變成 QPL #5,7，Telegram 必須只顯示 PLACE #3！
+        mstate = {
+            "races": {
+                "7": {
+                    "stages": {
+                        "FINAL_GUARD": {
+                            "decision": "GO",
+                            "primary_pick": pk_ok,
+                            "cancel_reasons": [],
+                        }
+                    }
+                }
+            }
+        }
+        evals = [
+            {
+                "race_no": 7,
+                "distance": 1650,
+                "post_time": "2026-12-29T21:45:00+08:00",
+                "pace_map": {"label": "EVEN"},
+                "primary_pick": {
+                    "bet_type": "QPL",
+                    "selection": "5,7",
+                    "horse_name": "金錢遊戲 + 細水長流",
+                    "model_prob": 0.25,
+                    "fair_odds": 4.0,
+                    "market_odds": 4.6,
+                    "ev": 0.15,
+                    "reasons": [],
+                },
+                "favourite_traps": [],
+                "top_ranked": [],
+            }
+        ]
+        _, html_msg = build_notification_message(
+            now=datetime(2026, 12, 29, 21, 46, tzinfo=HKT),
+            active_meeting={"date": "2026-12-29", "venueCode": "HV"},
+            evaluations=evals,
+            mstate=mstate,
+            new_locks=[],
+            go_alerts=[],
+            cancel_alerts=[],
+            settled=[],
+        )
+        self.assertIn("風將", html_msg)
+        self.assertIn("已開跑・鎖定留證", html_msg)
+        self.assertNotIn("金錢遊戲 + 細水長流", html_msg)
+
 
 if __name__ == "__main__":
     unittest.main()

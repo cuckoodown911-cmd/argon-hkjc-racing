@@ -556,6 +556,9 @@ def resolve_final_guard(
         cur_o = (live_odds.get("QPL") or {}).get(locked_pick["selection"])
     if cur_o:
         locked_pick["market_odds"] = round(float(cur_o), 2)
+        mp = float(locked_pick.get("model_prob") or 0.0)
+        if mp > 0.0:
+            locked_pick["ev"] = round(mp * float(cur_o) - 1.0, 4)
     return ("GO", locked_pick, [])
 
 
@@ -863,30 +866,65 @@ def build_notification_message(
         lines.append("\n<b>【完場官方派彩核銷】</b>\n" + "\n".join(f"• {esc(s['meeting'])}: GO {s['go_settled']} 注 ({s['go_net_u']:+.2f}u)" for s in settled))
 
     if evaluations:
-        # 1) 當前符合門檻主選 ＋ 已鎖定初選
+        # 1) 單一真相主選清單：與 docs/results.md 100% 一致（已鎖定 FINAL_GUARD 絕不被重算覆蓋！）
         pick_lines: list[str] = []
         races_st = (mstate or {}).get("races") or {}
         for ev in evaluations:
             rno = int(ev["race_no"])
-            pk = ev.get("primary_pick")
             stgs = (races_st.get(str(rno)) or {}).get("stages") or {}
-            # 搵最新一個已鎖定階段標籤
-            latest_stg = next((s for s in ("FINAL_GUARD", "PRE_RACE", "MORNING", "DECLARATION") if s in stgs), None)
-            stg_tag = f"[{latest_stg}]" if latest_stg else ""
-            if pk:
+            started = False
+            pt_s = ev.get("post_time")
+            if pt_s:
+                try:
+                    started = now >= datetime.fromisoformat(pt_s)
+                except ValueError:
+                    started = False
+
+            if "FINAL_GUARD" in stgs:
+                fg = stgs["FINAL_GUARD"]
+                fg_dec = fg.get("decision")
+                lpk = fg.get("primary_pick")
+                if fg_dec == "GO" and lpk:
+                    lbl = "已開跑・鎖定留證" if started else "FINAL_GUARD ✅ GO"
+                    ev_val = float(lpk.get("ev") or 0.0)
+                    fair_o = float(lpk.get("fair_odds") or (1.0 / max(1e-4, float(lpk.get("model_prob") or 0.5))))
+                    pick_lines.append(
+                        f"• <b>R{rno}</b> [{lbl}] {esc(lpk['bet_type'])} <b>#{esc(lpk['selection'])} {esc(lpk['horse_name'])}</b>"
+                        f"｜模型 {float(lpk['model_prob']):.1%}(底線 {fair_o:.2f})｜鎖定 <b>{float(lpk['market_odds']):.2f}</b>（EV {ev_val:+.1%}）"
+                    )
+                elif fg_dec == "CANCEL" and lpk:
+                    rs_s = "；".join(fg.get("cancel_reasons") or [])
+                    pick_lines.append(
+                        f"• <b>R{rno}</b> [FINAL_GUARD 🚫 CANCEL] {esc(lpk['bet_type'])} #{esc(lpk['selection'])} {esc(lpk['horse_name'])}"
+                        + (f"\n  └ {esc(rs_s)}" if rs_s else "")
+                    )
+                # FINAL_GUARD 已判 PASS 嘅場次唔再顯示臨場重算候選，杜絕前後矛盾
+                continue
+
+            # 尚未到 FINAL_GUARD：優先展示最新已鎖定前期階段（PRE_RACE / MORNING / DECLARATION）
+            latest_locked = next(
+                ((s, stgs[s]) for s in ("PRE_RACE", "MORNING", "DECLARATION") if s in stgs and stgs[s].get("primary_pick")),
+                None,
+            )
+            if latest_locked:
+                sname, lk = latest_locked
+                lpk = lk["primary_pick"]
+                fair_o = float(lpk.get("fair_odds") or (1.0 / max(1e-4, float(lpk.get("model_prob") or 0.5))))
+                ev_val = float(lpk.get("ev") or 0.0)
+                pick_lines.append(
+                    f"• <b>R{rno}</b> [{sname}已鎖定] {esc(lpk['bet_type'])} <b>#{esc(lpk['selection'])} {esc(lpk['horse_name'])}</b>"
+                    f"｜模型 {float(lpk['model_prob']):.1%}(底線 {fair_o:.2f})｜鎖定 <b>{float(lpk['market_odds']):.2f}</b>（EV {ev_val:+.1%}）"
+                )
+            elif not started and ev.get("primary_pick"):
+                pk = ev["primary_pick"]
                 reasons = "、".join(pk.get("reasons") or [])
                 pick_lines.append(
-                    f"• <b>R{rno}</b> {esc(stg_tag)} {esc(pk['bet_type'])} <b>#{esc(pk['selection'])} {esc(pk['horse_name'])}</b>"
-                    f"｜模型 {pk['model_prob']:.1%}(公平 {pk['fair_odds']:.1f}) vs 即時 <b>{pk['market_odds']:.1f}</b>（EV {pk['ev']:+.1%}）"
+                    f"• <b>R{rno}</b> [即時監控] {esc(pk['bet_type'])} <b>#{esc(pk['selection'])} {esc(pk['horse_name'])}</b>"
+                    f"｜模型 {pk['model_prob']:.1%}(底線 {pk['fair_odds']:.2f}) vs 即時 <b>{pk['market_odds']:.2f}</b>（EV {pk['ev']:+.1%}）"
                     + (f"\n  └ {esc(reasons)}" if reasons else "")
                 )
-            elif latest_stg and (stgs[latest_stg].get("primary_pick")):
-                lpk = stgs[latest_stg]["primary_pick"]
-                pick_lines.append(
-                    f"• <b>R{rno}</b> [{latest_stg}已鎖定，現水位未達門檻] {esc(lpk['bet_type'])} #{esc(lpk['selection'])} {esc(lpk['horse_name'])}（鎖定 {lpk['market_odds']:.1f}）"
-                )
         if pick_lines:
-            lines.append("\n<b>【今期符合門檻／已鎖定主選】</b>\n" + "\n".join(pick_lines))
+            lines.append("\n<b>【今期已鎖定主選（與戰績圖 100% 同步）】</b>\n" + "\n".join(pick_lines))
         else:
             lines.append("\n<b>【今期主選】</b>\n• 暫無同時滿足可防守機率底線與正 EV 門檻嘅場次（寧缺勿濫，觀望）。")
 

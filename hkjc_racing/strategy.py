@@ -50,6 +50,7 @@ class StrategyConfig:
 
     # 臨場紅線（FINAL_GUARD 觸發 CANCEL）
     max_adverse_drift_pct: float = 0.30  # 較前期鎖定漂冷 >= +30%（聰明錢棄馬警告）
+    min_final_guard_ev: float = -0.05  # 臨場縮水跌穿公平價致 EV < -5%（拒絕硬食縮水負 EV 單）
     max_jockey_downgrade: float = -0.08  # 臨時易配騎師戰力大幅降級
     bad_goings: tuple[str, ...] = ("SOFT", "HEAVY", "YIELDING TO SOFT")
 
@@ -448,5 +449,15 @@ def check_red_lines(
     if orig_odds > 1.0 and cur_m_odds and cur_m_odds >= orig_odds * (1.0 + cfg.max_adverse_drift_pct):
         pct = (cur_m_odds / orig_odds - 1.0) * 100.0
         reasons.append(f"臨場逆向大幅漂冷（{orig_odds:.1f} → {cur_m_odds:.1f}，+{pct:.0f}%，聰明錢棄馬警告）")
+
+    # 5. 臨場賠率嚴重縮水跌穿公平底線（轉為顯著負 EV → 拒絕硬食縮水單）
+    model_p = float(pick.get("model_prob") or 0.0)
+    if model_p > 0.0 and cur_m_odds and float(cur_m_odds) > 1.0:
+        cur_ev = model_p * float(cur_m_odds) - 1.0
+        if cur_ev < cfg.min_final_guard_ev:
+            fair_o = 1.0 / model_p
+            reasons.append(
+                f"臨場縮水跌穿公平底線（公平 {fair_o:.2f} → 即時 {float(cur_m_odds):.2f}，EV {cur_ev:+.1%}）"
+            )
 
     return reasons
