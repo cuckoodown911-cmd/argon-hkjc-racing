@@ -4617,6 +4617,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-29 18:23 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.229,
+                "leaders": 0,
+                "on_pace": 5,
+                "closers": 2
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -5005,6 +5020,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-29 18:23 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.317,
+                "leaders": 1,
+                "on_pace": 4,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -5027,6 +5057,21 @@
             },
             "MORNING": {
               "locked_hkt": "2026-12-29 05:27 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.358,
+                "leaders": 2,
+                "on_pace": 2,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-29 18:23 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "EVEN（步速正常）",
@@ -5319,6 +5364,6 @@
       "last_post_time": "2026-12-29T22:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-29 17:31 HKT",
-  "last_scan_utc": "2026-12-29T09:31:00.130366+00:00"
+  "updated_hkt": "2026-12-29 18:24 HKT",
+  "last_scan_utc": "2026-12-29T10:24:39.613428+00:00"
 }
