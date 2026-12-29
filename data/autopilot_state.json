@@ -4778,6 +4778,37 @@
                   ]
                 }
               ]
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-29 16:37 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "FAST（多馬搶放偏快）",
+                "pressure": 0.671,
+                "leaders": 4,
+                "on_pace": 3,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": [
+                {
+                  "horse_no": 2,
+                  "horse_name": "鄉村威龍",
+                  "horse_name_en": "COUNTRY PRIDE",
+                  "market_rank": 1,
+                  "odds_tier": "2.8-4.5",
+                  "market_win_odds": 3.6,
+                  "market_implied_prob": 0.2266,
+                  "model_win_prob": 0.18993,
+                  "model_place_prob": 0.47543,
+                  "flags": [
+                    "步速形勢不利（LEADER 遇 FAST（多馬搶放偏快））",
+                    "易配騎師戰力明顯降級"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -5210,6 +5241,6 @@
       "last_post_time": "2026-12-29T22:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-29 15:42 HKT",
-  "last_scan_utc": "2026-12-29T07:42:15.787806+00:00"
+  "updated_hkt": "2026-12-29 16:37 HKT",
+  "last_scan_utc": "2026-12-29T08:37:52.360328+00:00"
 }
