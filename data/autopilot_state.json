@@ -4535,6 +4535,39 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-29 17:30 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.138,
+                "leaders": 0,
+                "on_pace": 3,
+                "closers": 3
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "QPL",
+                "selection": "1,8",
+                "horse_no": [
+                  1,
+                  8
+                ],
+                "horse_name": "銳一 + 開心五月",
+                "jockey": "H Doyle / H Y Yuen",
+                "jockey_skill": 0.033,
+                "model_prob": 0.24574,
+                "pure_model_prob": 0.13986,
+                "fair_odds": 4.07,
+                "market_odds": 4.0,
+                "ev": 0.1304,
+                "reasons": [
+                  "融合前列實力組合，位置Q 機率 24.6%（EV 位於安全區間）"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -4859,6 +4892,21 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-29 17:30 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.275,
+                "leaders": 0,
+                "on_pace": 6,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -4892,6 +4940,36 @@
               "decision": "PASS",
               "cancel_reasons": [],
               "primary_pick": null,
+              "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-29 17:30 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.358,
+                "leaders": 2,
+                "on_pace": 2,
+                "closers": 2
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "3",
+                "horse_no": 3,
+                "horse_name": "風將",
+                "jockey": "D B McMonagle",
+                "jockey_skill": 0.013,
+                "model_prob": 0.53993,
+                "pure_model_prob": 0.40749,
+                "fair_odds": 1.85,
+                "market_odds": 2.2,
+                "ev": 0.1878,
+                "reasons": [
+                  "綜合純實力與融合機率居同場前列"
+                ]
+              },
               "favourite_traps": []
             }
           }
@@ -5241,6 +5319,6 @@
       "last_post_time": "2026-12-29T22:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-29 16:37 HKT",
-  "last_scan_utc": "2026-12-29T08:37:52.360328+00:00"
+  "updated_hkt": "2026-12-29 17:31 HKT",
+  "last_scan_utc": "2026-12-29T09:31:00.130366+00:00"
 }
