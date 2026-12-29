@@ -4469,7 +4469,7 @@
     "2026-12-29_HV": {
       "race_date": "2026-12-29",
       "venue": "HV",
-      "settled": false,
+      "settled": true,
       "races": {
         "1": {
           "stages": {
@@ -5560,9 +5560,10 @@
         }
       },
       "first_post_time": "2026-12-29T18:40:00+08:00",
-      "last_post_time": "2026-12-29T22:55:00+08:00"
+      "last_post_time": "2026-12-29T22:55:00+08:00",
+      "settled_hkt": "2026-12-30 00:13 HKT"
     }
   },
-  "updated_hkt": "2026-12-29 23:24 HKT",
-  "last_scan_utc": "2026-12-29T15:24:37.908786+00:00"
+  "updated_hkt": "2026-12-30 00:13 HKT",
+  "last_scan_utc": "2026-12-29T16:13:59.812101+00:00"
 }
