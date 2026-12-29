@@ -4569,6 +4569,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-29 15:41 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.229,
+                "leaders": 0,
+                "on_pace": 5,
+                "closers": 2
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -4618,6 +4633,36 @@
                 ]
               },
               "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-29 15:41 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.138,
+                "leaders": 0,
+                "on_pace": 3,
+                "closers": 0
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "3",
+                "horse_no": 3,
+                "horse_name": "沙井之友",
+                "jockey": "D B McMonagle",
+                "jockey_skill": 0.013,
+                "model_prob": 0.50042,
+                "pure_model_prob": 0.42461,
+                "fair_odds": 2.0,
+                "market_odds": 2.1,
+                "ev": 0.0509,
+                "reasons": [
+                  "綜合純實力與融合機率居同場前列"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -4651,6 +4696,37 @@
               "decision": "PASS",
               "cancel_reasons": [],
               "primary_pick": null,
+              "favourite_traps": []
+            },
+            "PRE_RACE": {
+              "locked_hkt": "2026-12-29 15:41 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.133,
+                "leaders": 1,
+                "on_pace": 0,
+                "closers": 4
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "6",
+                "horse_no": 6,
+                "horse_name": "知道穩勝",
+                "jockey": "Z Purton",
+                "jockey_skill": 0.2783,
+                "model_prob": 0.49934,
+                "pure_model_prob": 0.40006,
+                "fair_odds": 2.0,
+                "market_odds": 2.1,
+                "ev": 0.0486,
+                "reasons": [
+                  "換強配騎師（Z Purton）",
+                  "3 檔具歷史偏差優勢"
+                ]
+              },
               "favourite_traps": []
             }
           }
@@ -5134,6 +5210,6 @@
       "last_post_time": "2026-12-29T22:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-29 14:17 HKT",
-  "last_scan_utc": "2026-12-29T06:17:38.453830+00:00"
+  "updated_hkt": "2026-12-29 15:42 HKT",
+  "last_scan_utc": "2026-12-29T07:42:15.787806+00:00"
 }
