@@ -5030,6 +5030,37 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-29 20:47 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.275,
+                "leaders": 0,
+                "on_pace": 6,
+                "closers": 0
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "2",
+                "horse_no": 2,
+                "horse_name": "靖哥哥",
+                "jockey": "H Y Yuen",
+                "jockey_skill": 0.0641,
+                "model_prob": 0.5195,
+                "pure_model_prob": 0.6305,
+                "fair_odds": 1.92,
+                "market_odds": 1.5,
+                "ev": 0.039,
+                "reasons": [
+                  "步速配合（ON_PACE／SLOW（無正宗領放））",
+                  "1 檔具歷史偏差優勢"
+                ]
+              },
+              "favourite_traps": []
             }
           }
         },
@@ -5088,6 +5119,36 @@
                 "pure_model_prob": 0.40749,
                 "fair_odds": 1.85,
                 "market_odds": 2.2,
+                "ev": 0.1878,
+                "reasons": [
+                  "綜合純實力與融合機率居同場前列"
+                ]
+              },
+              "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2026-12-29 20:47 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.358,
+                "leaders": 2,
+                "on_pace": 2,
+                "closers": 2
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "3",
+                "horse_no": 3,
+                "horse_name": "風將",
+                "jockey": "D B McMonagle",
+                "jockey_skill": 0.013,
+                "model_prob": 0.53993,
+                "pure_model_prob": 0.40749,
+                "fair_odds": 1.85,
+                "market_odds": 1.5,
                 "ev": 0.1878,
                 "reasons": [
                   "綜合純實力與融合機率居同場前列"
@@ -5472,6 +5533,6 @@
       "last_post_time": "2026-12-29T22:55:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-29 19:57 HKT",
-  "last_scan_utc": "2026-12-29T11:57:59.841244+00:00"
+  "updated_hkt": "2026-12-29 20:47 HKT",
+  "last_scan_utc": "2026-12-29T12:47:42.062452+00:00"
 }
