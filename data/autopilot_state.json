@@ -5562,8 +5562,227 @@
       "first_post_time": "2026-12-29T18:40:00+08:00",
       "last_post_time": "2026-12-29T22:55:00+08:00",
       "settled_hkt": "2026-12-30 00:13 HKT"
+    },
+    "2027-01-01_ST": {
+      "race_date": "2027-01-01",
+      "venue": "ST",
+      "settled": false,
+      "races": {
+        "1": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.236,
+                "leaders": 0,
+                "on_pace": 6,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "2": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.232,
+                "leaders": 1,
+                "on_pace": 3,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "3": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "FAST（多馬搶放偏快）",
+                "pressure": 0.693,
+                "leaders": 2,
+                "on_pace": 3,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "4": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.0,
+                "leaders": 0,
+                "on_pace": 0,
+                "closers": 4
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "5": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.275,
+                "leaders": 0,
+                "on_pace": 7,
+                "closers": 2
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "6": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.193,
+                "leaders": 1,
+                "on_pace": 2,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "7": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.157,
+                "leaders": 0,
+                "on_pace": 4,
+                "closers": 2
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "8": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.344,
+                "leaders": 0,
+                "on_pace": 5,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "9": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.268,
+                "leaders": 2,
+                "on_pace": 1,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "10": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SOFT_LEAD（單頭慢放）",
+                "pressure": 0.193,
+                "leaders": 1,
+                "on_pace": 2,
+                "closers": 4
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        },
+        "11": {
+          "stages": {
+            "DECLARATION": {
+              "locked_hkt": "2026-12-30 10:38 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.196,
+                "leaders": 0,
+                "on_pace": 5,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            }
+          }
+        }
+      },
+      "opening_odds": {},
+      "first_post_time": "2027-01-01T12:30:00+08:00",
+      "last_post_time": "2027-01-01T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-30 08:27 HKT",
-  "last_scan_utc": "2026-12-30T00:27:31.685546+00:00"
+  "updated_hkt": "2026-12-30 10:38 HKT",
+  "last_scan_utc": "2026-12-30T02:38:51.609008+00:00"
 }
