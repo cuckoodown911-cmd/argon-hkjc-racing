@@ -5668,6 +5668,21 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2026-12-31 19:46 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "FAST（多馬搶放偏快）",
+                "pressure": 0.693,
+                "leaders": 2,
+                "on_pace": 3,
+                "closers": 0
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
             }
           }
         },
@@ -6178,6 +6193,6 @@
       "last_post_time": "2027-01-01T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-31 19:05 HKT",
-  "last_scan_utc": "2026-12-31T11:05:25.001281+00:00"
+  "updated_hkt": "2026-12-31 19:47 HKT",
+  "last_scan_utc": "2026-12-31T11:47:12.591412+00:00"
 }
