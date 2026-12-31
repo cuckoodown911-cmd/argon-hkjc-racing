@@ -5956,6 +5956,52 @@
               "cancel_reasons": [],
               "primary_pick": null,
               "favourite_traps": []
+            },
+            "MORNING": {
+              "locked_hkt": "2027-01-01 00:04 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.196,
+                "leaders": 0,
+                "on_pace": 5,
+                "closers": 1
+              },
+              "decision": "GO",
+              "cancel_reasons": [],
+              "primary_pick": {
+                "bet_type": "PLACE",
+                "selection": "1",
+                "horse_no": 1,
+                "horse_name": "綠野飛馳",
+                "jockey": "J Orman",
+                "jockey_skill": -0.0333,
+                "model_prob": 0.48644,
+                "pure_model_prob": 0.36121,
+                "fair_odds": 2.06,
+                "market_odds": 2.5,
+                "ev": 0.2161,
+                "reasons": [
+                  "綜合純實力與融合機率居同場前列"
+                ]
+              },
+              "favourite_traps": [
+                {
+                  "horse_no": 1,
+                  "horse_name": "綠野飛馳",
+                  "horse_name_en": "SUPER EXPRESS",
+                  "market_rank": 1,
+                  "odds_tier": "2.8-4.5",
+                  "market_win_odds": 4.4,
+                  "market_implied_prob": 0.1836,
+                  "model_win_prob": 0.12501,
+                  "model_place_prob": 0.36121,
+                  "flags": [
+                    "久休復出（距上仗 173 日）",
+                    "易配騎師戰力明顯降級"
+                  ]
+                }
+              ]
             }
           }
         }
@@ -6314,6 +6360,6 @@
       "last_post_time": "2027-01-01T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2026-12-31 23:17 HKT",
-  "last_scan_utc": "2026-12-31T15:17:26.895092+00:00"
+  "updated_hkt": "2027-01-01 00:05 HKT",
+  "last_scan_utc": "2026-12-31T16:05:32.987708+00:00"
 }
