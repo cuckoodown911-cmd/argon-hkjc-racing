@@ -6172,6 +6172,37 @@
                   ]
                 }
               ]
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2027-01-01 15:50 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "SLOW（無正宗領放）",
+                "pressure": 0.344,
+                "leaders": 0,
+                "on_pace": 5,
+                "closers": 1
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": [
+                {
+                  "horse_no": 3,
+                  "horse_name": "首飾天空",
+                  "horse_name_en": "SKY JEWELLERY",
+                  "market_rank": 1,
+                  "odds_tier": "2.8-4.5",
+                  "market_win_odds": 3.0,
+                  "market_implied_prob": 0.2723,
+                  "model_win_prob": 0.17811,
+                  "model_place_prob": 0.4983,
+                  "flags": [
+                    "近期獸醫紀錄紅旗",
+                    "上仗大敗（輸 6.8 馬位）"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -6209,6 +6240,21 @@
             },
             "PRE_RACE": {
               "locked_hkt": "2027-01-01 12:43 HKT",
+              "going": "GOOD",
+              "pace_map": {
+                "label": "EVEN（步速正常）",
+                "pressure": 0.268,
+                "leaders": 2,
+                "on_pace": 1,
+                "closers": 3
+              },
+              "decision": "PASS",
+              "cancel_reasons": [],
+              "primary_pick": null,
+              "favourite_traps": []
+            },
+            "FINAL_GUARD": {
+              "locked_hkt": "2027-01-01 15:50 HKT",
               "going": "GOOD",
               "pace_map": {
                 "label": "EVEN（步速正常）",
@@ -6724,6 +6770,6 @@
       "last_post_time": "2027-01-01T17:50:00+08:00"
     }
   },
-  "updated_hkt": "2027-01-01 14:36 HKT",
-  "last_scan_utc": "2027-01-01T06:36:51.922214+00:00"
+  "updated_hkt": "2027-01-01 15:51 HKT",
+  "last_scan_utc": "2027-01-01T07:51:21.921262+00:00"
 }
