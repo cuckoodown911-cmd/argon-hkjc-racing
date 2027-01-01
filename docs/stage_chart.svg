@@ -4,7 +4,7 @@
 </defs>
 <rect width="1140" height="760" fill="url(#bgGrad)" rx="14"/>
 <text x="32" y="42" fill="#f8fafc" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">HKJC 四時間段累積盈虧與 CANCEL 避雷檢驗</text>
-<text x="32" y="66" fill="#94a3b8" font-size="13" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">排位日 (&gt;18h) vs 賽日早盤 (~6-10h) vs 賽前 2h vs 臨場 GO｜官方最終派彩結算（含 17.5% 抽水）｜更新：2027-01-01 18:25 HKT</text>
+<text x="32" y="66" fill="#94a3b8" font-size="13" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">排位日 (&gt;18h) vs 賽日早盤 (~6-10h) vs 賽前 2h vs 臨場 GO｜官方最終派彩結算（含 17.5% 抽水）｜更新：2027-01-01 19:11 HKT</text>
 <rect x="32" y="86" width="204" height="108" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
 <rect x="32" y="86" width="204" height="4" rx="2" fill="#a855f7"/>
 <text x="46" y="112" fill="#e2e8f0" font-size="14" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">排位日 &gt;18h</text>
@@ -15,26 +15,26 @@
 <rect x="250" y="86" width="204" height="4" rx="2" fill="#f59e0b"/>
 <text x="264" y="112" fill="#e2e8f0" font-size="14" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">賽日早盤</text>
 <text x="264" y="130" fill="#64748b" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">開跑前 ~6–10h</text>
-<text x="264" y="160" fill="#f87171" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">-5.10u</text>
-<text x="264" y="181" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">4/13 中 (30.8%)｜ROI -39.2%</text>
+<text x="264" y="160" fill="#f87171" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">-4.00u</text>
+<text x="264" y="181" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">5/14 中 (35.7%)｜ROI -28.6%</text>
 <rect x="468" y="86" width="204" height="108" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
 <rect x="468" y="86" width="204" height="4" rx="2" fill="#38bdf8"/>
 <text x="482" y="112" fill="#e2e8f0" font-size="14" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">賽前 2h</text>
 <text x="482" y="130" fill="#64748b" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">開跑前 ~1.5–3h</text>
-<text x="482" y="160" fill="#f87171" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">-2.95u</text>
-<text x="482" y="181" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">4/11 中 (36.4%)｜ROI -26.8%</text>
+<text x="482" y="160" fill="#f87171" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">-3.95u</text>
+<text x="482" y="181" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">4/12 中 (33.3%)｜ROI -32.9%</text>
 <rect x="686" y="86" width="204" height="108" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
 <rect x="686" y="86" width="204" height="4" rx="2" fill="#22c55e"/>
 <text x="700" y="112" fill="#e2e8f0" font-size="14" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">臨場 GO</text>
 <text x="700" y="130" fill="#64748b" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">最後安檢通過</text>
-<text x="700" y="160" fill="#f87171" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">-0.40u</text>
-<text x="700" y="181" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">4/13 中 (30.8%)｜ROI -3.1%</text>
+<text x="700" y="160" fill="#f87171" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">-1.40u</text>
+<text x="700" y="181" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">4/14 中 (28.6%)｜ROI -10.0%</text>
 <rect x="904" y="86" width="204" height="108" rx="10" fill="#17192d" stroke="#334155" stroke-width="1.2"/>
 <rect x="904" y="86" width="204" height="4" rx="2" fill="#ef4444"/>
 <text x="918" y="112" fill="#fca5a5" font-size="14" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">CANCEL 避雷淨價值</text>
 <text x="918" y="130" fill="#94a3b8" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">正＝避輸單｜負＝錯失贏單</text>
-<text x="918" y="160" fill="#cbd5e1" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">+0.00u</text>
-<text x="918" y="181" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">共 0 場｜避輸 0／錯贏 0</text>
+<text x="918" y="160" fill="#f87171" font-size="22" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">-1.10u</text>
+<text x="918" y="181" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">共 1 場｜避輸 0／錯贏 1</text>
 <rect x="32" y="214" width="1076" height="264" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
 <text x="50" y="242" fill="#f1f5f9" font-size="15" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">四時間段累積淨盈虧對比（單位 u，官方最終派彩核銷）</text>
 <line x1="678" y1="237" x2="696" y2="237" stroke="#a855f7" stroke-width="3"/>
@@ -56,16 +56,16 @@
 <line x1="98" y1="262.0" x2="1078" y2="262.0" stroke="#1e293b" stroke-width="1"/>
 <text x="88" y="266.0" text-anchor="end" fill="#64748b" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">+6.6u</text>
 <line x1="98" y1="350.3" x2="1078" y2="350.3" stroke="#475569" stroke-dasharray="4,4" stroke-width="1.2"/>
-<polyline fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linejoin="round" points="98.0,350.3 173.4,363.8 248.8,377.2 324.2,390.7 399.5,404.2 474.9,417.6"/>
-<circle cx="474.9" cy="417.6" r="3.8" fill="#a855f7"/>
-<polyline fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round" points="98.0,350.3 173.4,363.8 248.8,377.2 324.2,390.7 399.5,404.2 474.9,381.3 550.3,376.6 625.7,390.0 701.1,403.5 776.5,417.0 851.8,412.9 927.2,426.4 1002.6,405.5 1078.0,419.0"/>
-<circle cx="1078.0" cy="419.0" r="3.8" fill="#f59e0b"/>
-<polyline fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linejoin="round" points="98.0,350.3 173.4,363.8 248.8,377.2 324.2,390.7 399.5,367.8 474.9,381.3 550.3,394.7 625.7,408.2 701.1,404.2 776.5,383.3 851.8,376.6 927.2,390.0"/>
-<circle cx="927.2" cy="390.0" r="3.8" fill="#38bdf8"/>
-<polyline fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linejoin="round" points="98.0,350.3 173.4,363.8 248.8,279.6 324.2,293.1 399.5,306.5 474.9,320.0 550.3,333.5 625.7,346.9 701.1,342.9 776.5,356.4 851.8,335.5 927.2,328.8 1002.6,342.2 1078.0,355.7"/>
-<circle cx="1078.0" cy="355.7" r="3.8" fill="#22c55e"/>
+<polyline fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linejoin="round" points="98.0,350.3 168.0,363.8 238.0,377.2 308.0,390.7 378.0,404.2 448.0,417.6"/>
+<circle cx="448.0" cy="417.6" r="3.8" fill="#a855f7"/>
+<polyline fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round" points="98.0,350.3 168.0,363.8 238.0,377.2 308.0,390.7 378.0,404.2 448.0,381.3 518.0,376.6 588.0,390.0 658.0,403.5 728.0,417.0 798.0,412.9 868.0,426.4 938.0,405.5 1008.0,419.0 1078.0,404.2"/>
+<circle cx="1078.0" cy="404.2" r="3.8" fill="#f59e0b"/>
+<polyline fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linejoin="round" points="98.0,350.3 168.0,363.8 238.0,377.2 308.0,390.7 378.0,367.8 448.0,381.3 518.0,394.7 588.0,408.2 658.0,404.2 728.0,383.3 798.0,376.6 868.0,390.0 938.0,403.5"/>
+<circle cx="938.0" cy="403.5" r="3.8" fill="#38bdf8"/>
+<polyline fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linejoin="round" points="98.0,350.3 168.0,363.8 238.0,279.6 308.0,293.1 378.0,306.5 448.0,320.0 518.0,333.5 588.0,346.9 658.0,342.9 728.0,356.4 798.0,335.5 868.0,328.8 938.0,342.2 1008.0,355.7 1078.0,369.2"/>
+<circle cx="1078.0" cy="369.2" r="3.8" fill="#22c55e"/>
 <text x="98" y="464" fill="#64748b" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">第 0 注</text>
-<text x="1078" y="464" text-anchor="end" fill="#64748b" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">第 13 注</text>
+<text x="1078" y="464" text-anchor="end" fill="#64748b" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">第 14 注</text>
 <rect x="32" y="496" width="638" height="236" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
 <text x="50" y="524" fill="#f1f5f9" font-size="15" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">校準檢驗：實際命中率 vs 鎖定模型均率</text>
 <rect x="450" y="512" width="12" height="12" rx="2" fill="#38bdf8"/>
@@ -78,24 +78,24 @@
 <text x="145.0" y="654.0" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">21.9%</text>
 <text x="124.0" y="708" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">排位日</text>
 <text x="124.0" y="724" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">n=5</text>
-<rect x="229.5" y="648.6" width="34" height="39.4" rx="4" fill="#f59e0b"/>
-<text x="246.5" y="642.6" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">30.8%</text>
-<rect x="271.5" y="634.5" width="34" height="53.5" rx="4" fill="#475569"/>
-<text x="288.5" y="628.5" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">41.8%</text>
+<rect x="229.5" y="642.3" width="34" height="45.7" rx="4" fill="#f59e0b"/>
+<text x="246.5" y="636.3" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">35.7%</text>
+<rect x="271.5" y="633.9" width="34" height="54.1" rx="4" fill="#475569"/>
+<text x="288.5" y="627.9" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">42.3%</text>
 <text x="267.5" y="708" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">早盤</text>
-<text x="267.5" y="724" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">n=13</text>
-<rect x="373.0" y="641.4" width="34" height="46.6" rx="4" fill="#38bdf8"/>
-<text x="390.0" y="635.4" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">36.4%</text>
-<rect x="415.0" y="631.4" width="34" height="56.6" rx="4" fill="#475569"/>
-<text x="432.0" y="625.4" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">44.2%</text>
+<text x="267.5" y="724" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">n=14</text>
+<rect x="373.0" y="645.4" width="34" height="42.6" rx="4" fill="#38bdf8"/>
+<text x="390.0" y="639.4" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">33.3%</text>
+<rect x="415.0" y="631.0" width="34" height="57.0" rx="4" fill="#475569"/>
+<text x="432.0" y="625.0" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">44.5%</text>
 <text x="411.0" y="708" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">賽前2h</text>
-<text x="411.0" y="724" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">n=11</text>
-<rect x="516.5" y="648.6" width="34" height="39.4" rx="4" fill="#22c55e"/>
-<text x="533.5" y="642.6" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">30.8%</text>
-<rect x="558.5" y="635.1" width="34" height="52.9" rx="4" fill="#475569"/>
-<text x="575.5" y="629.1" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">41.3%</text>
+<text x="411.0" y="724" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">n=12</text>
+<rect x="516.5" y="651.4" width="34" height="36.6" rx="4" fill="#22c55e"/>
+<text x="533.5" y="645.4" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">28.6%</text>
+<rect x="558.5" y="634.5" width="34" height="53.5" rx="4" fill="#475569"/>
+<text x="575.5" y="628.5" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">41.8%</text>
 <text x="554.5" y="708" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="600" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">臨場GO</text>
-<text x="554.5" y="724" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">n=13</text>
+<text x="554.5" y="724" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">n=14</text>
 <rect x="686" y="496" width="422" height="236" rx="10" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
 <text x="704" y="524" fill="#f1f5f9" font-size="15" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">臨場紅線 CANCEL 避雷成效檢驗</text>
 <text x="704" y="550" fill="#94a3b8" font-size="12" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">每場後期被紅線攔截嘅推介，賽後一樣會按官方派彩模擬核銷：</text>
@@ -104,8 +104,8 @@
 <text x="718" y="622" fill="#4ade80" font-size="24" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">0 場</text>
 <rect x="902" y="568" width="188" height="68" rx="8" fill="#0f172a" stroke="#1e293b"/>
 <text x="916" y="592" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">錯失本可贏單</text>
-<text x="916" y="622" fill="#f87171" font-size="24" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">0 場</text>
+<text x="916" y="622" fill="#f87171" font-size="24" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">1 場</text>
 <rect x="704" y="650" width="386" height="62" rx="8" fill="#0f172a" stroke="#334155"/>
 <text x="718" y="675" fill="#cbd5e1" font-size="12.5" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">累計避雷淨價值（= −被攔截注項之模擬盈虧）</text>
-<text x="718" y="701" fill="#cbd5e1" font-size="20" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">+0.00u（共核銷 0 場 CANCEL）</text>
+<text x="718" y="701" fill="#f87171" font-size="20" font-weight="700" font-family="'Noto Sans CJK TC','PingFang HK','Microsoft JhengHei',system-ui,-apple-system,sans-serif">-1.10u（共核銷 1 場 CANCEL）</text>
 </svg>

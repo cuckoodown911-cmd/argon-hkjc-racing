@@ -6291,3 +6291,4 @@
 {"k": "horse:HK_2026_M136", "runs": 0, "vet": 0}
 {"k": "trial:2026-12-30", "rows": 78}
 {"k": "trial:2026-12-31", "rows": 55}
+{"k": "meeting:2027-01-01", "venue": "ST", "races": 11, "runners": 141}

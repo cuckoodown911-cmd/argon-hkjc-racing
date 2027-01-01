@@ -5566,7 +5566,7 @@
     "2027-01-01_ST": {
       "race_date": "2027-01-01",
       "venue": "ST",
-      "settled": false,
+      "settled": true,
       "races": {
         "1": {
           "stages": {
@@ -6830,9 +6830,10 @@
         }
       },
       "first_post_time": "2027-01-01T12:30:00+08:00",
-      "last_post_time": "2027-01-01T17:50:00+08:00"
+      "last_post_time": "2027-01-01T17:50:00+08:00",
+      "settled_hkt": "2027-01-01 19:10 HKT"
     }
   },
-  "updated_hkt": "2027-01-01 18:25 HKT",
-  "last_scan_utc": "2027-01-01T10:25:24.136610+00:00"
+  "updated_hkt": "2027-01-01 19:11 HKT",
+  "last_scan_utc": "2027-01-01T11:11:25.411479+00:00"
 }
